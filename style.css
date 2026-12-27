@@ -414,3 +414,286 @@ footer p {
         min-height: 350px;
     }
 }
+
+
+.lessons {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+.lesson {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    text-align: right;
+    color: var(--text);
+    cursor: pointer;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    transition: background .2s, border-color .2s, transform .2s;
+    animation: appear .4s ease both;
+}
+
+.lesson:hover {
+    background: var(--surface-hover);
+    border-color: #7185ff80;
+    transform: translateY(-2px);
+}
+
+.lesson:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.lesson-media {
+    position: relative;
+    flex: 0 0 220px;
+    width: 220px;
+    aspect-ratio: 16 / 9;
+    min-height: 130px;
+    background: #0b0e14;
+}
+
+.lesson-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.lesson-play-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    color: white;
+    background: #10131bcc;
+    border: 1px solid #ffffff55;
+    border-radius: 50%;
+    font-size: 17px;
+    transform: translate(-50%, -50%);
+    transition: background .2s, transform .2s;
+}
+
+.lesson:hover .lesson-play-icon {
+    background: var(--accent);
+    transform: translate(-50%, -50%) scale(1.1);
+}
+
+.lesson-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-width: 0;
+    padding: 18px 24px;
+}
+
+.lesson h3 {
+    margin: 0 0 8px;
+    font-size: 25px;
+    line-height: 1.5;
+}
+
+.lesson p {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.7;
+    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.lesson-open-label {
+    margin-top: 12px;
+    color: var(--accent-hover);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.video-section {
+    padding-bottom: 75px;
+    animation: appear .3s ease both;
+}
+
+.back-button {
+    display: block;
+    margin: 0 0 25px;
+    padding: 10px 20px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 17px;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+}
+
+.back-button:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+}
+
+.video-heading {
+    margin-bottom: 25px;
+    padding: 25px;
+    text-align: right;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+}
+
+.video-heading h2 {
+    margin: 8px 0;
+    font-size: 32px;
+    line-height: 1.5;
+}
+
+.video-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.video-options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.video-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 180px;
+    padding: 12px 22px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, transform .2s;
+}
+
+.video-option:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.video-option.active {
+    color: white;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.video-option:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.video-player-container {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 250px;
+    overflow: hidden;
+    background: #080a0f;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    aspect-ratio: 16 / 9;
+}
+
+.video-player-container iframe,
+.video-player-container video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 250px;
+    border: 0;
+}
+
+.video-player-container video {
+    object-fit: contain;
+    background: #000;
+}
+
+.video-player-container audio {
+    width: min(600px, calc(100% - 40px));
+}
+
+#videoError {
+    margin-top: 15px;
+}
+
+#videoErrorOriginal {
+    display: inline-flex;
+    margin-top: 18px;
+    padding: 10px 24px;
+    color: white;
+    background: var(--accent);
+    border-radius: 10px;
+    font-size: 17px;
+    text-decoration: none;
+}
+
+@media (max-width: 650px) {
+    .lesson {
+        flex-direction: column;
+    }
+
+    .lesson-media {
+        flex: none;
+        width: 100%;
+        min-height: 0;
+    }
+
+    .lesson-content {
+        padding: 15px 18px 18px;
+    }
+
+    .lesson h3 {
+        font-size: 23px;
+    }
+
+    .video-heading {
+        padding: 20px 16px;
+    }
+
+    .video-heading h2 {
+        font-size: 27px;
+    }
+
+    .video-options {
+        flex-direction: column;
+    }
+
+    .video-option {
+        width: 100%;
+    }
+
+    .video-player-container {
+        border-radius: 14px;
+    }
+}
