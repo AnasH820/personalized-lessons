@@ -9,85 +9,95 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const studentName = document.getElementById("studentName");
 const welcome = document.getElementById("welcome");
 const lessonsContainer = document.getElementById("lessons");
+const lessonCount = document.getElementById("lessonCount");
+const loading = document.getElementById("loading");
 const errorElement = document.getElementById("error");
+const empty = document.getElementById("empty");
+
+function showError(message) {
+    loading.classList.add("hidden");
+    errorElement.textContent = message;
+    errorElement.classList.remove("hidden");
+}
 
 async function loadLessons() {
     const token = new URLSearchParams(window.location.search).get("student");
 
     if (!token || token.length > 128) {
-        welcome.textContent = "";
-        errorElement.textContent = "Invalid or missing student link.";
+        showError("Invalid or missing student link.");
         return;
     }
 
-    const { data, error } = await supabase.rpc("get_student_lessons", {
-        p_token: token
-    });
+    try {
+        const { data, error } = await supabase.rpc("get_student_lessons", {
+            p_token: token
+        });
 
-    if (error) {
-        welcome.textContent = "";
-        errorElement.textContent = "Unable to load lessons. Please try again later.";
-        return;
-    }
+        if (error) throw error;
 
-    if (!data || data.length === 0) {
-        welcome.textContent = "";
-        errorElement.textContent = "No lessons found for this student.";
-        return;
-    }
+        loading.classList.add("hidden");
 
-    studentName.textContent = data[0].student_name;
-    welcome.textContent = "Here are your assigned lessons.";
-
-    lessonsContainer.replaceChildren();
-
-    data.forEach(lesson => {
-        const card = document.createElement("article");
-        card.className = "lesson";
-
-        if (lesson.thumbnail_url) {
-            try {
-                const imageUrl = new URL(lesson.thumbnail_url);
-
-                if (imageUrl.protocol === "https:" || imageUrl.protocol === "http:") {
-                    const image = document.createElement("img");
-                    image.src = imageUrl.href;
-                    image.alt = lesson.title;
-                    image.loading = "lazy";
-                    card.appendChild(image);
-                }
-            } catch {}
+        if (!data || data.length === 0) {
+            welcome.textContent = "No lessons are currently assigned.";
+            empty.classList.remove("hidden");
+            return;
         }
 
-        const content = document.createElement("div");
-        content.className = "lesson-content";
+        studentName.textContent = data[0].student_name;
+        welcome.textContent = "Here are your assigned lessons.";
+        lessonCount.textContent = `${data.length} ${data.length === 1 ? "lesson" : "lessons"}`;
 
-        const title = document.createElement("h2");
-        title.textContent = lesson.title;
+        data.forEach(lesson => {
+            const card = document.createElement("article");
+            card.className = "lesson";
 
-        const description = document.createElement("p");
-        description.textContent = lesson.description || "";
+            if (lesson.thumbnail_url) {
+                try {
+                    const imageUrl = new URL(lesson.thumbnail_url);
 
-        content.append(title, description);
+                    if (imageUrl.protocol === "https:" || imageUrl.protocol === "http:") {
+                        const image = document.createElement("img");
+                        image.src = imageUrl.href;
+                        image.alt = lesson.title;
+                        image.loading = "lazy";
+                        image.referrerPolicy = "no-referrer";
+                        card.appendChild(image);
+                    }
+                } catch {}
+            }
 
-        if (lesson.video_url) {
-            try {
-                const videoUrl = new URL(lesson.video_url);
+            const content = document.createElement("div");
+            content.className = "lesson-content";
 
-                if (videoUrl.protocol === "https:" || videoUrl.protocol === "http:") {
-                    const link = document.createElement("a");
-                    link.href = videoUrl.href;
-                    link.target = "_blank";
-                    link.rel = "noopener noreferrer";
-                    link.textContent = "Watch lesson";
-                    content.appendChild(link);
-                }
-            } catch {}
-        }
+            const title = document.createElement("h3");
+            title.textContent = lesson.title;
 
-        card.appendChild(content);
-        lessonsContainer.appendChild(card);
-    });
+            const description = document.createElement("p");
+            description.textContent = lesson.description || "";
+
+            content.append(title, description);
+
+            if (lesson.video_url) {
+                try {
+                    const videoUrl = new URL(lesson.video_url);
+
+                    if (videoUrl.protocol === "https:" || videoUrl.protocol === "http:") {
+                        const link = document.createElement("a");
+                        link.href = videoUrl.href;
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+                        link.textContent = "Watch lesson";
+                        content.appendChild(link);
+                    }
+                } catch {}
+            }
+
+            card.appendChild(content);
+            lessonsContainer.appendChild(card);
+        });
+    } catch {
+        showError("Unable to load lessons. Please check your link or try again later.");
+    }
 }
 
 loadLessons();
