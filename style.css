@@ -2,216 +2,323 @@
 :root {
     --bg: #10131b;
     --surface: #191f2b;
-    --surface-hover: #202838;
+    --surface-hover: #222b3b;
     --border: #2b3444;
     --text: #f3f5fa;
     --muted: #929db0;
     --accent: #7185ff;
     --accent-hover: #8998ff;
-}
-
-* {
-    font-family: 'Scheherazade New', serif;
-}
-
-body {
-    direction: rtl;
-    text-align: right;
+    --success: #75d6ad;
+    --danger: #ff8585;
 }
 
 * {
     box-sizing: border-box;
+    font-family: 'Scheherazade New', serif;
+}
+
+html {
+    scroll-behavior: smooth;
 }
 
 body {
+    direction: rtl;
+    text-align: center;
     margin: 0;
     min-height: 100vh;
     background:
-        radial-gradient(ellipse at 50% -20%, #28345b 0%, transparent 55%),
+        radial-gradient(ellipse at 50% -15%, #28345b 0%, transparent 50%),
+        radial-gradient(ellipse at 100% 60%, #202744 0%, transparent 40%),
         var(--bg);
     color: var(--text);
-    font-family: 'Inter', sans-serif;
+}
+
+button {
+    font: inherit;
 }
 
 .container {
-    width: min(1120px, calc(100% - 40px));
+    width: min(1100px, calc(100% - 36px));
     margin: auto;
 }
 
 .header {
-    padding: 35px 0 65px;
+    padding: 30px 0 65px;
 }
 
 .brand {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 12px;
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 2px;
+    font-size: 17px;
+    font-weight: 700;
     color: var(--muted);
-    margin-bottom: 75px;
+    margin-bottom: 65px;
 }
 
 .brand-icon {
-    width: 36px;
-    height: 36px;
+    width: 42px;
+    height: 42px;
     display: grid;
     place-items: center;
-    background: var(--accent);
+    background: linear-gradient(135deg, var(--accent), #9c75ff);
     color: white;
-    border-radius: 11px;
-    font-size: 20px;
-    font-weight: 800;
+    border-radius: 13px;
+    font-size: 25px;
+    box-shadow: 0 8px 25px #7185ff35;
+}
+
+.header-content {
+    position: relative;
+    padding: 35px 20px 45px;
+    overflow: hidden;
+    background: linear-gradient(145deg, #1c2436cc, #171c29cc);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    box-shadow: 0 20px 60px #00000020;
 }
 
 .eyebrow {
     color: var(--accent);
-    font-size: 11px;
+    font-size: 16px;
     font-weight: 700;
-    letter-spacing: 2px;
 }
 
 .header-content h1 {
-    font-size: clamp(36px, 7vw, 58px);
-    letter-spacing: -2px;
-    margin: 12px 0;
+    font-size: clamp(38px, 7vw, 65px);
+    line-height: 1.3;
+    margin: 10px 0;
 }
 
 .header-content p {
     color: var(--muted);
-    font-size: 16px;
+    font-size: 19px;
+    margin: 0;
+}
+
+.header-decoration {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border: 1px solid #7185ff20;
+    border-radius: 50%;
+    top: -100px;
+    left: -50px;
+    pointer-events: none;
 }
 
 .lesson-section {
-    padding-bottom: 70px;
+    padding-bottom: 75px;
 }
 
 .section-heading {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 15px;
-    margin-bottom: 25px;
+    margin-bottom: 35px;
 }
 
 .section-heading h2 {
-    font-size: 25px;
-    margin: 8px 0 0;
+    font-size: 34px;
+    line-height: 1.4;
+    margin: 8px 0;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 17px;
+    margin: 0 0 18px;
 }
 
 .lesson-count {
-    padding: 8px 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 18px;
+    background: #7185ff16;
+    border: 1px solid #7185ff40;
     border-radius: 30px;
-    color: var(--muted);
-    font-size: 12px;
-    white-space: nowrap;
+    color: var(--accent-hover);
+    font-size: 16px;
 }
 
 .lessons {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 25px;
+    align-items: start;
 }
 
 .lesson {
     overflow: hidden;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 17px;
-    transition: transform .2s, border-color .2s;
+    border-radius: 20px;
+    text-align: center;
+    transition: transform .25s, border-color .25s, box-shadow .25s;
+    animation: appear .45s ease both;
 }
 
 .lesson:hover {
     transform: translateY(-5px);
-    border-color: var(--accent);
+    border-color: #7185ff80;
+    box-shadow: 0 15px 35px #00000030;
 }
 
-.lesson img {
+.lesson-media {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #0b0e14;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+.lesson-media img,
+.lesson-media video,
+.lesson-media iframe {
     display: block;
     width: 100%;
-    height: 175px;
+    height: 100%;
     object-fit: cover;
-    background: #252d3b;
+    border: 0;
+}
+
+.lesson-media audio {
+    width: calc(100% - 30px);
+}
+
+.media-placeholder {
+    display: grid;
+    place-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 17px;
+}
+
+.media-placeholder span {
+    font-size: 36px;
 }
 
 .lesson-content {
-    padding: 20px;
+    padding: 22px;
 }
 
 .lesson h3 {
-    margin: 0 0 10px;
-    font-size: 19px;
-    line-height: 1.4;
+    margin: 0 0 12px;
+    font-size: 25px;
+    line-height: 1.5;
 }
 
 .lesson p {
-    min-height: 42px;
     margin: 0;
     color: var(--muted);
-    font-size: 13px;
-    line-height: 1.7;
+    font-size: 17px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
 }
 
 .lesson a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 8px;
     margin-top: 20px;
-    padding: 11px 16px;
-    background: var(--accent);
-    border-radius: 9px;
+    padding: 10px 25px;
+    min-width: 160px;
+    background: linear-gradient(135deg, var(--accent), #8c75ff);
+    border-radius: 12px;
     color: white;
-    font-size: 13px;
+    font-size: 18px;
     font-weight: 700;
     text-decoration: none;
-    transition: background .2s;
+    transition: transform .2s, filter .2s;
 }
 
 .lesson a:hover {
-    background: var(--accent-hover);
+    transform: translateY(-2px);
+    filter: brightness(1.12);
 }
 
 .status {
-    padding: 45px 15px;
+    padding: 65px 20px;
     text-align: center;
     color: var(--muted);
+    background: #191f2b80;
+    border: 1px solid var(--border);
+    border-radius: 22px;
 }
 
 .status h3 {
     color: var(--text);
+    font-size: 25px;
+    margin: 15px 0 5px;
 }
 
-.empty-icon {
-    font-size: 38px;
+.status p {
+    font-size: 17px;
+    margin: 0;
 }
 
 .spinner {
-    width: 30px;
-    height: 30px;
+    width: 42px;
+    height: 42px;
     margin: auto;
-    border: 3px solid var(--border);
+    border: 4px solid var(--border);
     border-top-color: var(--accent);
     border-radius: 50%;
     animation: spin .8s linear infinite;
 }
 
+.empty-icon {
+    font-size: 48px;
+}
+
+.status-icon {
+    display: grid;
+    place-items: center;
+    width: 45px;
+    height: 45px;
+    margin: auto;
+    border-radius: 50%;
+    background: #ff85851c;
+    color: var(--danger);
+    font-size: 28px;
+    font-weight: 700;
+}
+
 .error {
-    color: #ff8585;
+    color: var(--danger);
+}
+
+.error button {
+    margin-top: 20px;
+    padding: 9px 25px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent);
+    color: white;
+    cursor: pointer;
+    font-size: 17px;
 }
 
 .hidden {
-    display: none;
+    display: none !important;
 }
 
 footer {
-    padding: 25px 0;
+    padding: 30px 0;
     border-top: 1px solid var(--border);
     color: var(--muted);
-    text-align: center;
-    font-size: 12px;
+}
+
+.footer-brand {
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+footer p {
+    font-size: 15px;
+    margin: 5px 0;
 }
 
 @keyframes spin {
@@ -220,25 +327,46 @@ footer {
     }
 }
 
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 @media (max-width: 600px) {
     .container {
-        width: min(100% - 28px, 1120px);
+        width: calc(100% - 26px);
     }
 
     .header {
-        padding-top: 25px;
+        padding-top: 22px;
         padding-bottom: 45px;
     }
 
     .brand {
-        margin-bottom: 55px;
+        margin-bottom: 35px;
+    }
+
+    .header-content {
+        padding: 30px 12px;
+        border-radius: 20px;
     }
 
     .section-heading h2 {
-        font-size: 21px;
+        font-size: 29px;
     }
 
     .lessons {
         grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .lesson-content {
+        padding: 18px;
     }
 }
