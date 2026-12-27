@@ -28,10 +28,10 @@ function showError(message) {
 }
 
 function getSafeUrl(value) {
-    if (!value) return null;
+    if (!value || typeof value !== "string") return null;
 
     try {
-        const url = new URL(value);
+        const url = new URL(value.trim());
 
         if (url.protocol !== "https:" && url.protocol !== "http:") {
             return null;
@@ -43,6 +43,62 @@ function getSafeUrl(value) {
     }
 }
 
+function getGoogleDriveId(url) {
+    const hostname = url.hostname.toLowerCase();
+
+    if (hostname !== "drive.google.com") {
+        return null;
+    }
+
+    const pathMatch = url.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+
+    if (pathMatch) {
+        return pathMatch[1];
+    }
+
+    const openId = url.searchParams.get("id");
+
+    if (openId && /^[a-zA-Z0-9_-]+$/.test(openId)) {
+        return openId;
+    }
+
+    return null;
+}
+
+function getTelegramInfo(url) {
+    const hostname = url.hostname.toLowerCase();
+
+    if (hostname !== "t.me" && hostname !== "telegram.me") {
+        return null;
+    }
+
+    const parts = url.pathname.split("/").filter(Boolean);
+
+    let channel = "";
+    let messageId = "";
+
+    if (parts.length === 2) {
+        [channel, messageId] = parts;
+    } else if (parts.length === 3 && parts[0] === "s") {
+        [, channel, messageId] = parts;
+    }
+
+    if (
+        !channel ||
+        !/^[a-zA-Z0-9_]+$/.test(channel) ||
+        !/^\d+$/.test(messageId) ||
+        channel.toLowerCase() === "c"
+    ) {
+        return null;
+    }
+
+    return {
+        type: "telegram",
+        url: `https://t.me/${channel}/${messageId}?embed=1`,
+        originalUrl: url.href
+    };
+}
+
 function getMediaInfo(value) {
     const url = getSafeUrl(value);
 
@@ -51,9 +107,30 @@ function getMediaInfo(value) {
     const hostname = url.hostname.toLowerCase();
     const path = url.pathname.toLowerCase();
 
-    const youtubeMatch = hostname.match(/(^|\.)youtube\.com$/) || hostname === "youtu.be";
+    const telegram = getTelegramInfo(url);
 
-    if (youtubeMatch) {
+    if (telegram) {
+        return telegram;
+    }
+
+    if (hostname === "t.me" || hostname === "telegram.me") {
+        return {
+            type: "link",
+            url: url.href
+        };
+    }
+
+    const driveId = getGoogleDriveId(url);
+
+    if (driveId) {
+        return {
+            type: "google-drive",
+            url: `https://drive.google.com/file/d/${driveId}/preview`,
+            originalUrl: url.href
+        };
+    }
+
+    if (hostname === "youtube.com" || hostname.endsWith(".youtube.com") || hostname === "youtu.be") {
         let videoId = "";
 
         if (hostname === "youtu.be") {
@@ -61,18 +138,22 @@ function getMediaInfo(value) {
         } else if (url.pathname === "/watch") {
             videoId = url.searchParams.get("v") || "";
         } else {
-            const match = url.pathname.match(/^\/(?:embed|shorts)\/([^/]+)/);
+            const match = url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/);
             videoId = match ? match[1] : "";
         }
 
         if (/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
             return {
                 type: "iframe",
-                url: `https://www.youtube-nocookie.com/embed/${videoId}`
+                url: `https://www.youtube-nocookie.com/embed/${videoId}`,
+                originalUrl: url.href
             };
         }
 
-        return { type: "link", url: url.href };
+        return {
+            type: "link",
+            url: url.href
+        };
     }
 
     if (hostname === "vimeo.com" || hostname.endsWith(".vimeo.com")) {
@@ -81,22 +162,59 @@ function getMediaInfo(value) {
         if (match) {
             return {
                 type: "iframe",
-                url: `https://player.vimeo.com/video/${match[1]}`
+                url: `https://player.vimeo.com/video/${match[1]}`,
+                originalUrl: url.href
             };
         }
 
-        return { type: "link", url: url.href };
+        return {
+            type: "link",
+            url: url.href
+        };
     }
 
     if (/\.(mp4|webm|ogv|mov|m4v)$/i.test(path)) {
-        return { type: "video", url: url.href };
+        return {
+            type: "video",
+            url: url.href,
+            originalUrl: url.href
+        };
     }
 
     if (/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(path)) {
-        return { type: "audio", url: url.href };
+        return {
+            type: "audio",
+            url: url.href,
+            originalUrl: url.href
+        };
     }
 
-    return { type: "link", url: url.href };
+    if (/\.(m3u8)$/i.test(path)) {
+        return {
+            type: "link",
+            url: url.href
+        };
+    }
+
+    return {
+        type: "link",
+        url: url.href
+    };
+}
+
+function createPlaceholder() {
+    const placeholder = document.createElement("div");
+    placeholder.className = "media-placeholder";
+
+    const icon = document.createElement("span");
+    icon.textContent = "▶";
+
+    const text = document.createElement("div");
+    text.textContent = "محتوى الدرس";
+
+    placeholder.append(icon, text);
+
+    return placeholder;
 }
 
 function createMediaElement(lesson) {
@@ -106,21 +224,19 @@ function createMediaElement(lesson) {
     const info = getMediaInfo(lesson.video_url);
 
     if (!info) {
-        if (lesson.thumbnail_url) {
-            const imageUrl = getSafeUrl(lesson.thumbnail_url);
+        const thumbnail = getSafeUrl(lesson.thumbnail_url);
 
-            if (imageUrl) {
-                const image = document.createElement("img");
-                image.src = imageUrl.href;
-                image.alt = lesson.title || "صورة الدرس";
-                image.loading = "lazy";
-                image.referrerPolicy = "no-referrer";
-                media.appendChild(image);
-                return media;
-            }
+        if (thumbnail) {
+            const image = document.createElement("img");
+            image.src = thumbnail.href;
+            image.alt = lesson.title || "صورة الدرس";
+            image.loading = "lazy";
+            image.referrerPolicy = "no-referrer";
+            media.appendChild(image);
+        } else {
+            media.appendChild(createPlaceholder());
         }
 
-        media.appendChild(createPlaceholder());
         return media;
     }
 
@@ -138,26 +254,47 @@ function createMediaElement(lesson) {
 
         video.src = info.url;
         media.appendChild(video);
-    } else if (info.type === "audio") {
+    }
+
+    else if (info.type === "audio") {
         const audio = document.createElement("audio");
         audio.controls = true;
         audio.preload = "metadata";
         audio.src = info.url;
         media.appendChild(audio);
-    } else if (info.type === "iframe") {
+    }
+
+    else if (info.type === "iframe" || info.type === "google-drive") {
         const iframe = document.createElement("iframe");
         iframe.src = info.url;
         iframe.title = lesson.title || "مشغل الدرس";
         iframe.loading = "lazy";
         iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
         iframe.allowFullscreen = true;
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
         media.appendChild(iframe);
-    } else if (lesson.thumbnail_url) {
-        const imageUrl = getSafeUrl(lesson.thumbnail_url);
+    }
 
-        if (imageUrl) {
+    else if (info.type === "telegram") {
+        media.classList.add("telegram-media");
+
+        const iframe = document.createElement("iframe");
+        iframe.src = info.url;
+        iframe.title = lesson.title || "منشور تيليجرام";
+        iframe.loading = "lazy";
+        iframe.scrolling = "no";
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = "no-referrer";
+
+        media.appendChild(iframe);
+    }
+
+    else if (info.type === "link") {
+        const thumbnail = getSafeUrl(lesson.thumbnail_url);
+
+        if (thumbnail) {
             const image = document.createElement("img");
-            image.src = imageUrl.href;
+            image.src = thumbnail.href;
             image.alt = lesson.title || "صورة الدرس";
             image.loading = "lazy";
             image.referrerPolicy = "no-referrer";
@@ -165,25 +302,9 @@ function createMediaElement(lesson) {
         } else {
             media.appendChild(createPlaceholder());
         }
-    } else {
-        media.appendChild(createPlaceholder());
     }
 
     return media;
-}
-
-function createPlaceholder() {
-    const placeholder = document.createElement("div");
-    placeholder.className = "media-placeholder";
-
-    const icon = document.createElement("span");
-    icon.textContent = "▶";
-
-    const text = document.createElement("div");
-    text.textContent = "محتوى الدرس";
-
-    placeholder.append(icon, text);
-    return placeholder;
 }
 
 function createLessonCard(lesson) {
@@ -205,16 +326,33 @@ function createLessonCard(lesson) {
 
     const info = getMediaInfo(lesson.video_url);
 
-    if (info && info.type === "link") {
+    if (info && info.type !== "video" && info.type !== "audio") {
         const link = document.createElement("a");
-        link.href = info.url;
+        link.href = info.originalUrl || info.url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.textContent = "فتح محتوى الدرس ↗";
+        link.textContent = info.type === "telegram"
+            ? "فتح منشور تيليجرام ↗"
+            : info.type === "google-drive"
+                ? "فتح في Google Drive ↗"
+                : info.type === "iframe"
+                    ? "فتح الفيديو ↗"
+                    : "فتح محتوى الدرس ↗";
+
+        content.appendChild(link);
+    }
+
+    if (info && (info.type === "video" || info.type === "audio")) {
+        const link = document.createElement("a");
+        link.href = info.originalUrl || info.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "فتح الرابط الأصلي ↗";
         content.appendChild(link);
     }
 
     card.appendChild(content);
+
     return card;
 }
 
