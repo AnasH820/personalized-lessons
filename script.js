@@ -26,6 +26,7 @@ const originalButton = document.getElementById("originalButton");
 const backToLessons = document.getElementById("backToLessons");
 const videoError = document.getElementById("videoError");
 const videoErrorOriginal = document.getElementById("videoErrorOriginal");
+const quizButton = document.getElementById("quizButton");
 const videoErrorMessage = videoError.querySelector("p");
 
 let loadedLessons = [];
@@ -306,8 +307,7 @@ function createThumbnail(lesson) {
 }
 
 function createLessonItem(lesson, index) {
-    const item = document.createElement("button");
-    item.type = "button";
+    const item = document.createElement("article");
     item.className = "lesson";
 
     const content = document.createElement("div");
@@ -319,14 +319,31 @@ function createLessonItem(lesson, index) {
     const description = document.createElement("p");
     description.textContent = lesson.description || "لا يوجد وصف لهذا الدرس.";
 
-    const openLabel = document.createElement("span");
-    openLabel.className = "lesson-open-label";
-    openLabel.textContent = "مشاهدة الدرس";
+    const actions = document.createElement("div");
+    actions.className = "lesson-actions";
 
-    content.append(title, description, openLabel);
+    const watchButton = document.createElement("button");
+    watchButton.type = "button";
+    watchButton.className = "lesson-watch-button";
+    watchButton.textContent = "مشاهدة الدرس";
+    watchButton.addEventListener("click", () => openLesson(lesson, index));
+
+    actions.appendChild(watchButton);
+
+    const quizUrl = getSafeUrl(lesson.quiz_url);
+
+    if (quizUrl) {
+        const quizLink = document.createElement("a");
+        quizLink.className = "lesson-quiz-button";
+        quizLink.href = quizUrl.href;
+        quizLink.target = "_blank";
+        quizLink.rel = "noopener noreferrer";
+        quizLink.textContent = "دخول الاختبار ↗";
+        actions.appendChild(quizLink);
+    }
+
+    content.append(title, description, actions);
     item.append(createThumbnail(lesson), content);
-
-    item.addEventListener("click", () => openLesson(lesson, index));
 
     return item;
 }
@@ -400,7 +417,7 @@ async function showYouTubePlayer(info, lesson, version) {
         if (
             selectedLesson !== lesson ||
             navigationVersion !== version ||
-            !videoPage.classList.contains("hidden") === false
+            videoPage.classList.contains("hidden")
         ) {
             return;
         }
@@ -537,6 +554,16 @@ function renderVideoPage() {
     videoTitle.textContent = selectedLesson.title || "درس بدون عنوان";
     videoDescription.textContent = selectedLesson.description || "لا يوجد وصف لهذا الدرس.";
 
+    const quizUrl = getSafeUrl(selectedLesson.quiz_url);
+
+    if (quizUrl) {
+        quizButton.href = quizUrl.href;
+        setVisible(quizButton, true);
+    } else {
+        quizButton.href = "#";
+        setVisible(quizButton, false);
+    }
+
     const info = getMediaInfo(selectedLesson.video_url);
 
     originalButton.href = info?.originalUrl || "#";
@@ -569,6 +596,7 @@ function returnToLessons(updateHistory = true) {
     setVisible(videoPage, false);
     setVisible(lessonsPage, true);
     setVisible(videoPlayerContainer, true);
+    setVisible(quizButton, false);
 
     if (updateHistory) {
         history.pushState({}, "", `${window.location.pathname}${window.location.search}`);
@@ -611,6 +639,7 @@ async function loadLessons() {
     setVisible(empty, false);
     setVisible(lessonsPage, true);
     setVisible(videoPage, false);
+    setVisible(quizButton, false);
 
     lessonsContainer.replaceChildren();
     loadedLessons = [];
