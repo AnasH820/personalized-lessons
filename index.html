@@ -5,114 +5,110 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#10131b">
-    <meta name="description" content="منصة الدروس التعليمية">
-
-    <title>دروسي</title>
-
+    <meta name="description" content="مساحتك التعليمية الشخصية">
+    <title>دروسي | مساحة التعلّم</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <main class="app">
-
-        <section id="lessonsPage" class="page">
-
-            <header class="page-header">
-                <div class="header-content">
-                    <span class="header-label">منصة التعليم</span>
-                    <h1 id="studentName">دروسي</h1>
-                    <p id="welcome">إليك الدروس المخصصة لك.</p>
-                </div>
-
-                <div class="lesson-count" id="lessonCount">0 دروس</div>
-            </header>
-
-            <section id="loading" class="state-container">
-                <div class="loader"></div>
-                <p>جاري تحميل الدروس...</p>
-            </section>
-
-            <section id="error" class="state-container hidden">
-                <div class="state-icon">!</div>
-                <h2>حدث خطأ</h2>
-                <p id="errorMessage">تعذر تحميل الدروس.</p>
-                <button id="retryButton" type="button" class="primary-button">
-                    إعادة المحاولة
-                </button>
-            </section>
-
-            <section id="empty" class="state-container hidden">
-                <div class="state-icon">📚</div>
-                <h2>لا توجد دروس</h2>
-                <p>لا توجد دروس مخصصة لك حاليًا.</p>
-            </section>
-
-            <section id="lessons" class="lessons-grid"></section>
-
-        </section>
-
-        <section id="videoPage" class="page hidden">
-
-            <header class="video-header">
-                <button id="backToLessons" type="button" class="back-button">
-                    <span>→</span>
-                    العودة للدروس
-                </button>
-            </header>
-
-            <div class="video-content">
-
-                <div class="video-information">
-                    <h1 id="videoTitle">عنوان الدرس</h1>
-                    <p id="videoDescription">وصف الدرس</p>
-                </div>
-
-                <div class="video-options">
-                    <button id="embedButton" type="button" class="video-option active">
-                        تشغيل داخل الموقع
-                    </button>
-
-                    <a id="originalButton"
-                       class="video-option"
-                       href="#"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        فتح المشغل الأصلي ↗
-                    </a>
-                </div>
-
-                <div id="videoPlayerContainer" class="video-player-container"></div>
-
-                <div id="videoError" class="video-error hidden">
-                    <div class="video-error-icon">!</div>
-                    <p>تعذر تشغيل الفيديو.</p>
-
-                    <a id="videoErrorOriginal"
-                       href="#"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="primary-button">
-                        فتح المشغل الأصلي ↗
-                    </a>
-                </div>
-
-                <div class="video-quiz-container">
-                    <a id="quizButton"
-                       class="quiz-button hidden"
-                       href="#"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        دخول الاختبار ↗
-                    </a>
-                </div>
-
+    <main class="container">
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon">ع</div>
+                <span>مساحة التعلّم</span>
             </div>
 
+            <div class="header-content">
+                <span class="eyebrow">مرحباً بك في مساحتك التعليمية</span>
+                <h1 id="studentName">دروسي</h1>
+                <p id="welcome">جارٍ تحميل دروسك...</p>
+                <div class="header-decoration"></div>
+            </div>
+        </header>
+
+        <section id="lessonsPage" class="lesson-section">
+            <div class="section-heading">
+                <span class="eyebrow">رحلتك التعليمية</span>
+                <h2>دروسك المخصصة</h2>
+                <p>كل ما تحتاجه للتعلّم في مكان واحد.</p>
+                <span id="lessonCount" class="lesson-count">0 درس</span>
+            </div>
+
+            <div id="lessons" class="lessons"></div>
+
+            <div id="loading" class="status">
+                <div class="spinner"></div>
+                <h3>جارٍ تحميل دروسك</h3>
+                <p>لحظات ونجهّز مساحتك التعليمية...</p>
+            </div>
+
+            <div id="error" class="status error hidden">
+                <div class="status-icon">!</div>
+                <h3>حدث خطأ</h3>
+                <p id="errorMessage"></p>
+                <button id="retryButton" type="button">إعادة المحاولة</button>
+            </div>
+
+            <div id="empty" class="status hidden">
+                <div class="empty-icon">📚</div>
+                <h3>لا توجد دروس بعد</h3>
+                <p>ستظهر دروسك المخصصة هنا بمجرد إضافتها.</p>
+            </div>
         </section>
 
+        <section id="videoPage" class="video-section hidden">
+            <button id="backToLessons" class="back-button" type="button">
+                → العودة إلى الدروس
+            </button>
+
+            <div class="video-heading">
+                <span class="eyebrow">مساحتك التعليمية</span>
+                <h2 id="videoTitle">عنوان الدرس</h2>
+                <p id="videoDescription">وصف الدرس</p>
+            </div>
+
+            <div class="video-options">
+                <button id="embedButton" class="video-option active" type="button">
+                    مشاهدة داخل الموقع
+                </button>
+
+                <a id="originalButton" class="video-option" href="#" target="_blank" rel="noopener noreferrer">
+                    فتح المشغل الأصلي ↗
+                </a>
+            </div>
+
+            <div id="videoPlayerContainer" class="video-player-container">
+                <iframe
+                    id="videoPlayer"
+                    src=""
+                    title="مشغل الفيديو"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen
+                    referrerpolicy="strict-origin-when-cross-origin">
+                </iframe>
+            </div>
+
+            <a id="quizButton" class="quiz-button hidden" href="#" target="_blank" rel="noopener noreferrer">
+                دخول الاختبار ↗
+            </a>
+
+            <div id="videoError" class="status error hidden">
+                <h3>تعذّر تشغيل الفيديو داخل الموقع</h3>
+                <p>يمكنك فتح الفيديو باستخدام المشغل الأصلي.</p>
+                <a id="videoErrorOriginal" href="#" target="_blank" rel="noopener noreferrer">
+                    فتح الفيديو الأصلي
+                </a>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-brand">مساحة التعلّم</div>
+            <p>صُممت للتعلّم، وصُنعت بعناية.</p>
+        </footer>
     </main>
 
     <script type="module" src="script.js"></script>
-
 </body>
 </html>
