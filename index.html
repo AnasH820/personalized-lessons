@@ -28,7 +28,7 @@
             </div>
         </header>
 
-        <section class="lesson-section">
+        <section id="lessonsPage" class="lesson-section">
             <div class="section-heading">
                 <span class="eyebrow">رحلتك التعليمية</span>
                 <h2>دروسك المخصصة</h2>
@@ -55,6 +55,47 @@
                 <div class="empty-icon">📚</div>
                 <h3>لا توجد دروس بعد</h3>
                 <p>ستظهر دروسك المخصصة هنا بمجرد إضافتها.</p>
+            </div>
+        </section>
+
+        <section id="videoPage" class="video-section hidden">
+            <button id="backToLessons" class="back-button" type="button">
+                → العودة إلى الدروس
+            </button>
+
+            <div class="video-heading">
+                <span class="eyebrow">مساحتك التعليمية</span>
+                <h2 id="videoTitle">عنوان الدرس</h2>
+                <p id="videoDescription">وصف الدرس</p>
+            </div>
+
+            <div class="video-options">
+                <button id="embedButton" class="video-option active" type="button">
+                    مشاهدة داخل الموقع
+                </button>
+
+                <a id="originalButton" class="video-option" href="#" target="_blank" rel="noopener noreferrer">
+                    فتح المشغل الأصلي ↗
+                </a>
+            </div>
+
+            <div id="videoPlayerContainer" class="video-player-container">
+                <iframe
+                    id="videoPlayer"
+                    src=""
+                    title="مشغل الفيديو"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen
+                    referrerpolicy="strict-origin-when-cross-origin">
+                </iframe>
+            </div>
+
+            <div id="videoError" class="status error hidden">
+                <h3>تعذّر تشغيل الفيديو داخل الموقع</h3>
+                <p>يمكنك فتح الفيديو باستخدام المشغل الأصلي.</p>
+                <a id="videoErrorOriginal" href="#" target="_blank" rel="noopener noreferrer">
+                    فتح الفيديو الأصلي
+                </a>
             </div>
         </section>
 
