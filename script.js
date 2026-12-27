@@ -16,6 +16,21 @@ const errorMessage = document.getElementById("errorMessage");
 const empty = document.getElementById("empty");
 const retryButton = document.getElementById("retryButton");
 
+const lessonsPage = document.getElementById("lessonsPage");
+const videoPage = document.getElementById("videoPage");
+const videoTitle = document.getElementById("videoTitle");
+const videoDescription = document.getElementById("videoDescription");
+const videoPlayerContainer = document.getElementById("videoPlayerContainer");
+const videoPlayer = document.getElementById("videoPlayer");
+const embedButton = document.getElementById("embedButton");
+const originalButton = document.getElementById("originalButton");
+const backToLessons = document.getElementById("backToLessons");
+const videoError = document.getElementById("videoError");
+const videoErrorOriginal = document.getElementById("videoErrorOriginal");
+
+let loadedLessons = [];
+let selectedLesson = null;
+
 function setVisible(element, visible) {
     element.classList.toggle("hidden", !visible);
 }
@@ -44,25 +59,17 @@ function getSafeUrl(value) {
 }
 
 function getGoogleDriveId(url) {
-    const hostname = url.hostname.toLowerCase();
-
-    if (hostname !== "drive.google.com") {
+    if (url.hostname.toLowerCase() !== "drive.google.com") {
         return null;
     }
 
-    const pathMatch = url.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    const match = url.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
 
-    if (pathMatch) {
-        return pathMatch[1];
-    }
+    if (match) return match[1];
 
-    const openId = url.searchParams.get("id");
+    const id = url.searchParams.get("id");
 
-    if (openId && /^[a-zA-Z0-9_-]+$/.test(openId)) {
-        return openId;
-    }
-
-    return null;
+    return id && /^[a-zA-Z0-9_-]+$/.test(id) ? id : null;
 }
 
 function getTelegramInfo(url) {
@@ -94,8 +101,9 @@ function getTelegramInfo(url) {
 
     return {
         type: "telegram",
-        url: `https://t.me/${channel}/${messageId}?embed=1`,
-        originalUrl: url.href
+        embedUrl: `https://t.me/${channel}/${messageId}?embed=1`,
+        originalUrl: url.href,
+        embeddable: true
     };
 }
 
@@ -109,14 +117,13 @@ function getMediaInfo(value) {
 
     const telegram = getTelegramInfo(url);
 
-    if (telegram) {
-        return telegram;
-    }
+    if (telegram) return telegram;
 
     if (hostname === "t.me" || hostname === "telegram.me") {
         return {
             type: "link",
-            url: url.href
+            originalUrl: url.href,
+            embeddable: false
         };
     }
 
@@ -125,12 +132,17 @@ function getMediaInfo(value) {
     if (driveId) {
         return {
             type: "google-drive",
-            url: `https://drive.google.com/file/d/${driveId}/preview`,
-            originalUrl: url.href
+            embedUrl: `https://drive.google.com/file/d/${driveId}/preview`,
+            originalUrl: url.href,
+            embeddable: true
         };
     }
 
-    if (hostname === "youtube.com" || hostname.endsWith(".youtube.com") || hostname === "youtu.be") {
+    if (
+        hostname === "youtube.com" ||
+        hostname.endsWith(".youtube.com") ||
+        hostname === "youtu.be"
+    ) {
         let videoId = "";
 
         if (hostname === "youtu.be") {
@@ -145,14 +157,16 @@ function getMediaInfo(value) {
         if (/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
             return {
                 type: "iframe",
-                url: `https://www.youtube-nocookie.com/embed/${videoId}`,
-                originalUrl: url.href
+                embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}`,
+                originalUrl: url.href,
+                embeddable: true
             };
         }
 
         return {
             type: "link",
-            url: url.href
+            originalUrl: url.href,
+            embeddable: false
         };
     }
 
@@ -162,43 +176,41 @@ function getMediaInfo(value) {
         if (match) {
             return {
                 type: "iframe",
-                url: `https://player.vimeo.com/video/${match[1]}`,
-                originalUrl: url.href
+                embedUrl: `https://player.vimeo.com/video/${match[1]}`,
+                originalUrl: url.href,
+                embeddable: true
             };
         }
 
         return {
             type: "link",
-            url: url.href
+            originalUrl: url.href,
+            embeddable: false
         };
     }
 
     if (/\.(mp4|webm|ogv|mov|m4v)$/i.test(path)) {
         return {
             type: "video",
-            url: url.href,
-            originalUrl: url.href
+            embedUrl: url.href,
+            originalUrl: url.href,
+            embeddable: true
         };
     }
 
     if (/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(path)) {
         return {
             type: "audio",
-            url: url.href,
-            originalUrl: url.href
-        };
-    }
-
-    if (/\.(m3u8)$/i.test(path)) {
-        return {
-            type: "link",
-            url: url.href
+            embedUrl: url.href,
+            originalUrl: url.href,
+            embeddable: true
         };
     }
 
     return {
         type: "link",
-        url: url.href
+        originalUrl: url.href,
+        embeddable: false
     };
 }
 
@@ -217,101 +229,42 @@ function createPlaceholder() {
     return placeholder;
 }
 
-function createMediaElement(lesson) {
+function createThumbnail(lesson) {
     const media = document.createElement("div");
     media.className = "lesson-media";
 
-    const info = getMediaInfo(lesson.video_url);
+    const thumbnail = getSafeUrl(lesson.thumbnail_url);
 
-    if (!info) {
-        const thumbnail = getSafeUrl(lesson.thumbnail_url);
+    if (thumbnail) {
+        const image = document.createElement("img");
+        image.src = thumbnail.href;
+        image.alt = lesson.title || "صورة الدرس";
+        image.loading = "lazy";
+        image.referrerPolicy = "no-referrer";
 
-        if (thumbnail) {
-            const image = document.createElement("img");
-            image.src = thumbnail.href;
-            image.alt = lesson.title || "صورة الدرس";
-            image.loading = "lazy";
-            image.referrerPolicy = "no-referrer";
-            media.appendChild(image);
-        } else {
-            media.appendChild(createPlaceholder());
-        }
+        image.addEventListener("error", () => {
+            media.replaceChildren(createPlaceholder());
+        }, { once: true });
 
-        return media;
+        media.appendChild(image);
+    } else {
+        media.appendChild(createPlaceholder());
     }
 
-    if (info.type === "video") {
-        const video = document.createElement("video");
-        video.controls = true;
-        video.playsInline = true;
-        video.preload = "metadata";
-
-        const thumbnail = getSafeUrl(lesson.thumbnail_url);
-
-        if (thumbnail) {
-            video.poster = thumbnail.href;
-        }
-
-        video.src = info.url;
-        media.appendChild(video);
-    }
-
-    else if (info.type === "audio") {
-        const audio = document.createElement("audio");
-        audio.controls = true;
-        audio.preload = "metadata";
-        audio.src = info.url;
-        media.appendChild(audio);
-    }
-
-    else if (info.type === "iframe" || info.type === "google-drive") {
-        const iframe = document.createElement("iframe");
-        iframe.src = info.url;
-        iframe.title = lesson.title || "مشغل الدرس";
-        iframe.loading = "lazy";
-        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-        iframe.allowFullscreen = true;
-        iframe.referrerPolicy = "strict-origin-when-cross-origin";
-        media.appendChild(iframe);
-    }
-
-    else if (info.type === "telegram") {
-        media.classList.add("telegram-media");
-
-        const iframe = document.createElement("iframe");
-        iframe.src = info.url;
-        iframe.title = lesson.title || "منشور تيليجرام";
-        iframe.loading = "lazy";
-        iframe.scrolling = "no";
-        iframe.allowFullscreen = true;
-        iframe.referrerPolicy = "no-referrer";
-
-        media.appendChild(iframe);
-    }
-
-    else if (info.type === "link") {
-        const thumbnail = getSafeUrl(lesson.thumbnail_url);
-
-        if (thumbnail) {
-            const image = document.createElement("img");
-            image.src = thumbnail.href;
-            image.alt = lesson.title || "صورة الدرس";
-            image.loading = "lazy";
-            image.referrerPolicy = "no-referrer";
-            media.appendChild(image);
-        } else {
-            media.appendChild(createPlaceholder());
-        }
-    }
+    const playIcon = document.createElement("span");
+    playIcon.className = "lesson-play-icon";
+    playIcon.textContent = "▶";
+    media.appendChild(playIcon);
 
     return media;
 }
 
-function createLessonCard(lesson) {
-    const card = document.createElement("article");
-    card.className = "lesson";
+function createLessonItem(lesson, index) {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "lesson";
 
-    card.appendChild(createMediaElement(lesson));
+    const thumbnail = createThumbnail(lesson);
 
     const content = document.createElement("div");
     content.className = "lesson-content";
@@ -320,51 +273,200 @@ function createLessonCard(lesson) {
     title.textContent = lesson.title || "درس بدون عنوان";
 
     const description = document.createElement("p");
-    description.textContent = lesson.description || "";
+    description.textContent = lesson.description || "لا يوجد وصف لهذا الدرس.";
 
-    content.append(title, description);
+    const openLabel = document.createElement("span");
+    openLabel.className = "lesson-open-label";
+    openLabel.textContent = "مشاهدة الدرس";
 
-    const info = getMediaInfo(lesson.video_url);
+    content.append(title, description, openLabel);
+    item.append(thumbnail, content);
 
-    if (info && info.type !== "video" && info.type !== "audio") {
-        const link = document.createElement("a");
-        link.href = info.originalUrl || info.url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = info.type === "telegram"
-            ? "فتح منشور تيليجرام ↗"
-            : info.type === "google-drive"
-                ? "فتح في Google Drive ↗"
-                : info.type === "iframe"
-                    ? "فتح الفيديو ↗"
-                    : "فتح محتوى الدرس ↗";
+    item.addEventListener("click", () => {
+        openLesson(lesson, index);
+    });
 
-        content.appendChild(link);
-    }
-
-    if (info && (info.type === "video" || info.type === "audio")) {
-        const link = document.createElement("a");
-        link.href = info.originalUrl || info.url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "فتح الرابط الأصلي ↗";
-        content.appendChild(link);
-    }
-
-    card.appendChild(content);
-
-    return card;
+    return item;
 }
 
 function updateLessonCount(count) {
     lessonCount.textContent = `${count} ${count === 1 ? "درس" : "دروس"}`;
 }
 
+function stopVideo() {
+    videoPlayer.src = "";
+    videoPlayerContainer.replaceChildren(videoPlayer);
+    videoPlayer.removeAttribute("src");
+    videoPlayer.load();
+    setVisible(videoError, false);
+}
+
+function showEmbeddedVideo(lesson) {
+    const info = getMediaInfo(lesson.video_url);
+
+    stopVideo();
+
+    if (!info || !info.embeddable) {
+        setVisible(videoPlayerContainer, false);
+        setVisible(videoError, true);
+        embedButton.disabled = true;
+        embedButton.classList.remove("active");
+        originalButton.classList.add("active");
+        return;
+    }
+
+    setVisible(videoPlayerContainer, true);
+    setVisible(videoError, false);
+
+    embedButton.disabled = false;
+    embedButton.classList.add("active");
+    originalButton.classList.remove("active");
+
+    if (info.type === "video") {
+        const player = document.createElement("video");
+        player.controls = true;
+        player.playsInline = true;
+        player.preload = "metadata";
+
+        const thumbnail = getSafeUrl(lesson.thumbnail_url);
+
+        if (thumbnail) {
+            player.poster = thumbnail.href;
+        }
+
+        player.src = info.embedUrl;
+        videoPlayerContainer.replaceChildren(player);
+        return;
+    }
+
+    if (info.type === "audio") {
+        const player = document.createElement("audio");
+        player.controls = true;
+        player.preload = "metadata";
+        player.src = info.embedUrl;
+        videoPlayerContainer.replaceChildren(player);
+        return;
+    }
+
+    const iframe = document.createElement("iframe");
+    iframe.src = info.embedUrl;
+    iframe.title = lesson.title || "مشغل الدرس";
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+
+    if (info.type === "telegram") {
+        iframe.scrolling = "no";
+        iframe.referrerPolicy = "no-referrer";
+    }
+
+    videoPlayerContainer.replaceChildren(iframe);
+}
+
+function showOriginalVideo(lesson) {
+    const info = getMediaInfo(lesson.video_url);
+
+    if (!info || !info.originalUrl) return;
+
+    stopVideo();
+
+    embedButton.classList.remove("active");
+    originalButton.classList.add("active");
+    embedButton.disabled = !info.embeddable;
+
+    window.open(info.originalUrl, "_blank", "noopener,noreferrer");
+}
+
+function openLesson(lesson, index) {
+    selectedLesson = lesson;
+
+    const lessonId = lesson.id ? String(lesson.id) : `index-${index}`;
+
+    history.pushState(
+        { lessonId },
+        "",
+        `${window.location.pathname}${window.location.search}#lesson=${encodeURIComponent(lessonId)}`
+    );
+
+    renderVideoPage();
+}
+
+function renderVideoPage() {
+    if (!selectedLesson) return;
+
+    videoTitle.textContent = selectedLesson.title || "درس بدون عنوان";
+    videoDescription.textContent = selectedLesson.description || "لا يوجد وصف لهذا الدرس.";
+
+    const info = getMediaInfo(selectedLesson.video_url);
+
+    originalButton.href = info?.originalUrl || "#";
+    originalButton.classList.remove("active");
+    embedButton.classList.remove("active");
+
+    if (info?.embeddable) {
+        showEmbeddedVideo(selectedLesson);
+    } else {
+        stopVideo();
+        setVisible(videoPlayerContainer, false);
+        setVisible(videoError, true);
+        embedButton.disabled = true;
+        originalButton.classList.add("active");
+    }
+
+    setVisible(lessonsPage, false);
+    setVisible(videoPage, true);
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function returnToLessons(updateHistory = true) {
+    stopVideo();
+    selectedLesson = null;
+
+    setVisible(videoPage, false);
+    setVisible(lessonsPage, true);
+
+    if (updateHistory) {
+        history.pushState({}, "", `${window.location.pathname}${window.location.search}`);
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function restoreRoute() {
+    const match = window.location.hash.match(/^#lesson=(.+)$/);
+
+    if (!match) {
+        if (selectedLesson) {
+            returnToLessons(false);
+        }
+        return;
+    }
+
+    const lessonId = decodeURIComponent(match[1]);
+
+    let index = loadedLessons.findIndex(lesson => String(lesson.id) === lessonId);
+
+    if (index === -1 && lessonId.startsWith("index-")) {
+        index = Number(lessonId.substring(6));
+    }
+
+    if (index >= 0 && index < loadedLessons.length) {
+        selectedLesson = loadedLessons[index];
+        renderVideoPage();
+    }
+}
+
 async function loadLessons() {
     setVisible(loading, true);
     setVisible(errorElement, false);
     setVisible(empty, false);
+    setVisible(lessonsPage, true);
+    setVisible(videoPage, false);
+
     lessonsContainer.replaceChildren();
+    loadedLessons = [];
+    selectedLesson = null;
 
     const token = new URLSearchParams(window.location.search).get("student");
 
@@ -390,17 +492,21 @@ async function loadLessons() {
             return;
         }
 
+        loadedLessons = data;
+
         studentName.textContent = data[0].student_name || "دروسي";
         welcome.textContent = "إليك الدروس المخصصة لك.";
         updateLessonCount(data.length);
 
         const fragment = document.createDocumentFragment();
 
-        data.forEach(lesson => {
-            fragment.appendChild(createLessonCard(lesson));
+        data.forEach((lesson, index) => {
+            fragment.appendChild(createLessonItem(lesson, index));
         });
 
         lessonsContainer.appendChild(fragment);
+
+        restoreRoute();
 
     } catch (error) {
         showError("تعذر تحميل الدروس. يُرجى التأكد من صحة الرابط والمحاولة مرة أخرى لاحقًا.");
@@ -409,5 +515,50 @@ async function loadLessons() {
 }
 
 retryButton.addEventListener("click", loadLessons);
+
+backToLessons.addEventListener("click", () => {
+    if (window.location.hash.startsWith("#lesson=")) {
+        history.back();
+    } else {
+        returnToLessons();
+    }
+});
+
+embedButton.addEventListener("click", () => {
+    if (selectedLesson) {
+        showEmbeddedVideo(selectedLesson);
+    }
+});
+
+originalButton.addEventListener("click", event => {
+    if (!selectedLesson) return;
+
+    const info = getMediaInfo(selectedLesson.video_url);
+
+    if (!info?.originalUrl) {
+        event.preventDefault();
+        return;
+    }
+
+    originalButton.href = info.originalUrl;
+});
+
+videoErrorOriginal.addEventListener("click", event => {
+    if (!selectedLesson) {
+        event.preventDefault();
+        return;
+    }
+
+    const info = getMediaInfo(selectedLesson.video_url);
+
+    if (!info?.originalUrl) {
+        event.preventDefault();
+        return;
+    }
+
+    videoErrorOriginal.href = info.originalUrl;
+});
+
+window.addEventListener("popstate", restoreRoute);
 
 loadLessons();
