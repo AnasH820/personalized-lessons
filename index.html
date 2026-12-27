@@ -1,1 +1,59 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10131b">
+    <title>My Lessons</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon">L</div>
+                <span>LEARNSPACE</span>
+            </div>
+            <div class="header-content">
+                <span class="eyebrow">YOUR LEARNING SPACE</span>
+                <h1 id="studentName">My Lessons</h1>
+                <p id="welcome">Loading your lessons...</p>
+            </div>
+        </header>
+
+        <section class="lesson-section">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">YOUR CONTENT</span>
+                    <h2>Assigned Lessons</h2>
+                </div>
+                <span id="lessonCount" class="lesson-count">0 lessons</span>
+            </div>
+
+            <div id="lessons" class="lessons"></div>
+
+            <div id="loading" class="status">
+                <div class="spinner"></div>
+                <p>Loading your lessons...</p>
+            </div>
+
+            <div id="error" class="status error hidden"></div>
+            <div id="empty" class="status hidden">
+                <div class="empty-icon">📚</div>
+                <h3>No lessons yet</h3>
+                <p>Your assigned lessons will appear here.</p>
+            </div>
+        </section>
+
+        <footer>
+            <p>Made for learning. Built with care.</p>
+        </footer>
+    </main>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
