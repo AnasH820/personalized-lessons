@@ -1,14 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#10131b">
-    <title>دروسي</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="description" content="مساحتك التعليمية الشخصية">
+    <title>دروسي | مساحة التعلّم</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <main class="container">
@@ -17,19 +19,20 @@
                 <div class="brand-icon">ع</div>
                 <span>مساحة التعلّم</span>
             </div>
+
             <div class="header-content">
-                <span class="eyebrow">مساحتك التعليمية</span>
+                <span class="eyebrow">مرحباً بك في مساحتك التعليمية</span>
                 <h1 id="studentName">دروسي</h1>
                 <p id="welcome">جارٍ تحميل دروسك...</p>
+                <div class="header-decoration"></div>
             </div>
         </header>
 
         <section class="lesson-section">
             <div class="section-heading">
-                <div>
-                    <span class="eyebrow">محتواك التعليمي</span>
-                    <h2>الدروس المخصصة لك</h2>
-                </div>
+                <span class="eyebrow">رحلتك التعليمية</span>
+                <h2>دروسك المخصصة</h2>
+                <p>كل ما تحتاجه للتعلّم في مكان واحد.</p>
                 <span id="lessonCount" class="lesson-count">0 درس</span>
             </div>
 
@@ -37,10 +40,17 @@
 
             <div id="loading" class="status">
                 <div class="spinner"></div>
-                <p>جارٍ تحميل دروسك...</p>
+                <h3>جارٍ تحميل دروسك</h3>
+                <p>لحظات ونجهّز مساحتك التعليمية...</p>
             </div>
 
-            <div id="error" class="status error hidden"></div>
+            <div id="error" class="status error hidden">
+                <div class="status-icon">!</div>
+                <h3>حدث خطأ</h3>
+                <p id="errorMessage"></p>
+                <button id="retryButton" type="button">إعادة المحاولة</button>
+            </div>
+
             <div id="empty" class="status hidden">
                 <div class="empty-icon">📚</div>
                 <h3>لا توجد دروس بعد</h3>
@@ -49,6 +59,7 @@
         </section>
 
         <footer>
+            <div class="footer-brand">مساحة التعلّم</div>
             <p>صُممت للتعلّم، وصُنعت بعناية.</p>
         </footer>
     </main>
