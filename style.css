@@ -892,3 +892,7 @@ button:focus-visible, a:focus-visible {
         font-size: 9px;
     }
 }
+
+body {
+    background: red !important;
+}
