@@ -1,4 +1,3 @@
-
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = "https://nhrxgntomefpxtrlhsut.supabase.co";
@@ -24,7 +23,7 @@ async function loadLessons() {
     const token = new URLSearchParams(window.location.search).get("student");
 
     if (!token || token.length > 128) {
-        showError("Invalid or missing student link.");
+        showError("رابط الطالب غير صالح أو غير مكتمل.");
         return;
     }
 
@@ -38,14 +37,14 @@ async function loadLessons() {
         loading.classList.add("hidden");
 
         if (!data || data.length === 0) {
-            welcome.textContent = "No lessons are currently assigned.";
+            welcome.textContent = "لا توجد دروس مخصصة لك حاليًا.";
             empty.classList.remove("hidden");
             return;
         }
 
         studentName.textContent = data[0].student_name;
-        welcome.textContent = "Here are your assigned lessons.";
-        lessonCount.textContent = `${data.length} ${data.length === 1 ? "lesson" : "lessons"}`;
+        welcome.textContent = "إليك الدروس المخصصة لك.";
+        lessonCount.textContent = `${data.length} ${data.length === 1 ? "درس" : "دروس"}`;
 
         data.forEach(lesson => {
             const card = document.createElement("article");
@@ -86,7 +85,7 @@ async function loadLessons() {
                         link.href = videoUrl.href;
                         link.target = "_blank";
                         link.rel = "noopener noreferrer";
-                        link.textContent = "Watch lesson";
+                        link.textContent = "مشاهدة الدرس";
                         content.appendChild(link);
                     }
                 } catch {}
@@ -96,7 +95,7 @@ async function loadLessons() {
             lessonsContainer.appendChild(card);
         });
     } catch {
-        showError("Unable to load lessons. Please check your link or try again later.");
+        showError("تعذر تحميل الدروس. يُرجى التأكد من صحة الرابط والمحاولة مرة أخرى لاحقًا.");
     }
 }
 
