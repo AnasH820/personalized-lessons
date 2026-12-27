@@ -1,59 +1,61 @@
 
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#10131b">
-    <title>My Lessons</title>
+    <title>دروسي</title>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <main class="container">
         <header class="header">
             <div class="brand">
-                <div class="brand-icon">L</div>
-                <span>LEARNSPACE</span>
+                <div class="brand-icon">ع</div>
+                <span>مساحة التعلّم</span>
             </div>
             <div class="header-content">
-                <span class="eyebrow">YOUR LEARNING SPACE</span>
-                <h1 id="studentName">My Lessons</h1>
-                <p id="welcome">Loading your lessons...</p>
+                <span class="eyebrow">مساحتك التعليمية</span>
+                <h1 id="studentName">دروسي</h1>
+                <p id="welcome">جارٍ تحميل دروسك...</p>
             </div>
         </header>
 
         <section class="lesson-section">
             <div class="section-heading">
                 <div>
-                    <span class="eyebrow">YOUR CONTENT</span>
-                    <h2>Assigned Lessons</h2>
+                    <span class="eyebrow">محتواك التعليمي</span>
+                    <h2>الدروس المخصصة لك</h2>
                 </div>
-                <span id="lessonCount" class="lesson-count">0 lessons</span>
+                <span id="lessonCount" class="lesson-count">0 درس</span>
             </div>
 
             <div id="lessons" class="lessons"></div>
 
             <div id="loading" class="status">
                 <div class="spinner"></div>
-                <p>Loading your lessons...</p>
+                <p>جارٍ تحميل دروسك...</p>
             </div>
 
             <div id="error" class="status error hidden"></div>
             <div id="empty" class="status hidden">
                 <div class="empty-icon">📚</div>
-                <h3>No lessons yet</h3>
-                <p>Your assigned lessons will appear here.</p>
+                <h3>لا توجد دروس بعد</h3>
+                <p>ستظهر دروسك المخصصة هنا بمجرد إضافتها.</p>
             </div>
         </section>
 
         <footer>
-            <p>Made for learning. Built with care.</p>
+            <p>صُممت للتعلّم، وصُنعت بعناية.</p>
         </footer>
     </main>
 
     <script type="module" src="script.js"></script>
 </body>
 </html>
+```
