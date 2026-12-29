@@ -217,7 +217,6 @@ function createLessonItem(lesson, index) {
     item.innerHTML = `
         ${createThumbnail(lesson)}
         <div class="lesson-list-content">
-            <span class="lesson-number">الدرس ${index + 1}</span>
             <h3>${escapeHTML(lesson.title)}</h3>
             <p>${escapeHTML(lesson.description)}</p>
         </div>
