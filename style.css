@@ -899,7 +899,7 @@ button:focus-visible, a:focus-visible {
     z-index: 1;
     margin: 8px auto 30px;
     padding: 8px 12px 18px;
-    color: #f3d995;
+    color: #ffffff;
     font-family: "Katibeh", "Cairo", serif;
     font-size: clamp(38px, 6.2vw, 76px);
     font-weight: 400;
