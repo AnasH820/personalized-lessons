@@ -473,6 +473,7 @@ function restoreRoute() {
     }
 }
 
+
 async function loadComments(lessonId) {
     if (!studentToken || !lessonId) return;
 
@@ -512,18 +513,36 @@ async function loadComments(lessonId) {
         card.append(author, content, date);
 
         if (comment.image_path) {
-            const { data: imageData, error: imageError } = await supabase
-                .storage
-                .from("comment-images")
-                .createSignedUrl(comment.image_path, 3600);
+            try {
+                const imageResponse = await fetch(
+                    `${SUPABASE_URL}/functions/v1/get-comment-image`,
+                    {
+                        method: "POST",
+                        headers: {
+                            apikey: SUPABASE_KEY,
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            student_token: studentToken,
+                            image_path: comment.image_path
+                        })
+                    }
+                );
 
-            if (!imageError && imageData?.signedUrl) {
+                const imageResult = await imageResponse.json();
+
+                if (!imageResponse.ok || !imageResult.success) {
+                    throw new Error(imageResult.error || "Image loading failed.");
+                }
+
                 const image = document.createElement("img");
-                image.src = imageData.signedUrl;
+                image.src = imageResult.signedUrl;
                 image.alt = "صورة التعليق";
                 image.className = "comment-image";
+
                 card.appendChild(image);
-            } else {
+
+            } catch (imageError) {
                 console.error("Comment image loading error:", imageError);
             }
         }
@@ -531,6 +550,7 @@ async function loadComments(lessonId) {
         elements.commentsList.appendChild(card);
     }
 }
+
 
 function setCommentStatus(message, isError = false) {
     elements.commentStatus.textContent = message;
