@@ -206,21 +206,22 @@ function normalizeLesson(lesson) {
     };
 }
 
+
 function createLessonItem(lesson, index) {
     const item = document.createElement("button");
 
     item.type = "button";
-    item.className = "lesson-card";
+    item.className = "lesson-list-item";
     item.dataset.lessonId = String(lesson.id || "");
 
     item.innerHTML = `
         ${createThumbnail(lesson)}
-        <div class="lesson-card-content">
+        <div class="lesson-list-content">
             <span class="lesson-number">الدرس ${index + 1}</span>
             <h3>${escapeHTML(lesson.title)}</h3>
             <p>${escapeHTML(lesson.description)}</p>
-            <span class="lesson-card-action">مشاهدة الدرس ←</span>
         </div>
+        <span class="lesson-list-action">مشاهدة الدرس ←</span>
     `;
 
     item.addEventListener("click", () => {
@@ -229,6 +230,7 @@ function createLessonItem(lesson, index) {
 
     return item;
 }
+
 
 function renderLessons() {
     elements.lessons.replaceChildren();
