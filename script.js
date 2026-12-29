@@ -832,3 +832,164 @@ videoErrorOriginal?.addEventListener("click", event => {
 window.addEventListener("popstate", restoreRoute);
 
 loadLessons();
+
+
+const studentToken = new URLSearchParams(location.search).get("student");
+const currentLessonId = new URLSearchParams(location.search).get("lesson");
+
+const commentsList = document.getElementById("comments-list");
+const commentForm = document.getElementById("comment-form");
+const commentContent = document.getElementById("comment-content");
+const commentImage = document.getElementById("comment-image");
+const commentPreview = document.getElementById("comment-preview");
+const commentStatus = document.getElementById("comment-status");
+const submitComment = document.getElementById("submit-comment");
+
+commentImage.addEventListener("change", () => {
+    const file = commentImage.files[0];
+
+    if (!file) {
+        commentPreview.hidden = true;
+        commentPreview.removeAttribute("src");
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        commentImage.value = "";
+        commentPreview.hidden = true;
+        commentStatus.textContent = "حجم الصورة يجب ألا يتجاوز 5 ميجابايت.";
+        return;
+    }
+
+    commentPreview.src = URL.createObjectURL(file);
+    commentPreview.hidden = false;
+});
+
+async function loadComments() {
+    if (!currentLessonId) {
+        commentsList.textContent = "لم يتم تحديد المحاضرة.";
+        return;
+    }
+
+    const { data, error } = await supabase
+        .from("comments")
+        .select("id, author_name, content, image_path, created_at")
+        .eq("lesson_id", currentLessonId)
+        .eq("is_approved", true)
+        .order("created_at", { ascending: true });
+
+    if (error) {
+        commentsList.textContent = "تعذر تحميل التعليقات.";
+        return;
+    }
+
+    commentsList.replaceChildren();
+
+    if (!data.length) {
+        commentsList.textContent = "لا توجد تعليقات حتى الآن.";
+        return;
+    }
+
+    for (const comment of data) {
+        const item = document.createElement("article");
+        item.className = "comment-item";
+
+        const author = document.createElement("strong");
+        author.textContent = comment.author_name;
+
+        const date = document.createElement("small");
+        date.textContent = new Date(comment.created_at).toLocaleString("ar-EG");
+
+        const content = document.createElement("p");
+        content.textContent = comment.content;
+
+        item.append(author, date);
+
+        if (comment.content) {
+            item.append(content);
+        }
+
+        if (comment.image_path) {
+            const { data: imageData, error: imageError } = await supabase
+                .storage
+                .from("comment-images")
+                .createSignedUrl(comment.image_path, 3600);
+
+            if (!imageError && imageData?.signedUrl) {
+                const image = document.createElement("img");
+                image.src = imageData.signedUrl;
+                image.alt = "صورة مرفقة بالتعليق";
+                image.loading = "lazy";
+                item.append(image);
+            }
+        }
+
+        commentsList.append(item);
+    }
+}
+
+commentForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!studentToken || !currentLessonId) {
+        commentStatus.textContent = "رابط الطالب أو المحاضرة غير صالح.";
+        return;
+    }
+
+    const content = commentContent.value.trim();
+    const image = commentImage.files[0];
+
+    if (!content && !image) {
+        commentStatus.textContent = "اكتب تعليقاً أو أرفق صورة.";
+        return;
+    }
+
+    if (image && image.size > 5 * 1024 * 1024) {
+        commentStatus.textContent = "حجم الصورة يجب ألا يتجاوز 5 ميجابايت.";
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("student_token", studentToken);
+    formData.append("lesson_id", currentLessonId);
+    formData.append("content", content);
+
+    if (image) {
+        formData.append("image", image);
+    }
+
+    submitComment.disabled = true;
+    commentStatus.textContent = "جاري إرسال التعليق...";
+
+    try {
+        const result = await fetch(
+            `${SUPABASE_URL}/functions/v1/submit-comment`,
+            {
+                method: "POST",
+                headers: {
+                    apikey: SUPABASE_KEY
+                },
+                body: formData
+            }
+        );
+
+        const response = await result.json();
+
+        if (!result.ok) {
+            throw new Error(response.error || "تعذر إرسال التعليق.");
+        }
+
+        commentForm.reset();
+        commentPreview.hidden = true;
+        commentPreview.removeAttribute("src");
+
+        commentStatus.textContent = "تم إرسال تعليقك، وسيظهر بعد الموافقة عليه.";
+
+    } catch (error) {
+        commentStatus.textContent = error.message || "حدث خطأ أثناء إرسال التعليق.";
+    } finally {
+        submitComment.disabled = false;
+    }
+});
+
+loadComments();
