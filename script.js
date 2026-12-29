@@ -1,4 +1,3 @@
-
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = "https://nhrxgntomefpxtrlhsut.supabase.co";
@@ -7,8 +6,10 @@ const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const params = new URLSearchParams(window.location.search);
+const hashParams = new URLSearchParams(window.location.hash.slice(1));
+
 const studentToken = params.get("student");
-const currentLessonId = params.get("lesson");
+const currentLessonId = params.get("lesson") || hashParams.get("lesson");
 
 const commentsList = document.getElementById("comments-list");
 const commentForm = document.getElementById("comment-form");
@@ -25,9 +26,23 @@ function setStatus(message, isError = false) {
     commentStatus.style.color = isError ? "#e05252" : "#28a745";
 }
 
+function isValidUUID(value) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
 function validatePage() {
+    if (!commentsList || !commentForm || !commentContent || !commentImage || !commentPreview || !submitButton || !commentStatus) {
+        return false;
+    }
+
     if (!studentToken || !currentLessonId) {
         commentsList.textContent = "تعذر تحديد الطالب أو المحاضرة.";
+        commentForm.style.display = "none";
+        return false;
+    }
+
+    if (!isValidUUID(currentLessonId)) {
+        commentsList.textContent = "معرّف المحاضرة غير صحيح. يجب استخدام UUID الخاص بالمحاضرة من قاعدة البيانات.";
         commentForm.style.display = "none";
         return false;
     }
@@ -45,7 +60,7 @@ function clearPreview() {
     commentPreview.hidden = true;
 }
 
-commentImage.addEventListener("change", () => {
+commentImage?.addEventListener("change", () => {
     clearPreview();
 
     const file = commentImage.files[0];
@@ -86,6 +101,7 @@ async function loadComments() {
 
     if (error) {
         commentsList.textContent = "حدث خطأ أثناء تحميل التعليقات.";
+        console.error(error);
         return;
     }
 
@@ -96,7 +112,26 @@ async function loadComments() {
         return;
     }
 
-    for (const comment of data) {
+    const imageResults = await Promise.all(
+        data.map(async comment => {
+            if (!comment.image_path) {
+                return null;
+            }
+
+            const { data: imageData, error: imageError } = await supabase
+                .storage
+                .from("comment-images")
+                .createSignedUrl(comment.image_path, 3600);
+
+            if (imageError) {
+                return null;
+            }
+
+            return imageData?.signedUrl || null;
+        })
+    );
+
+    data.forEach((comment, index) => {
         const item = document.createElement("article");
         item.className = "comment-item";
 
@@ -110,9 +145,7 @@ async function loadComments() {
         const date = document.createElement("time");
         date.className = "comment-date";
 
-        const createdAt = new Date(comment.created_at);
-
-        date.textContent = createdAt.toLocaleString("ar-EG", {
+        date.textContent = new Date(comment.created_at).toLocaleString("ar-EG", {
             dateStyle: "medium",
             timeStyle: "short"
         });
@@ -127,27 +160,20 @@ async function loadComments() {
             item.appendChild(content);
         }
 
-        if (comment.image_path) {
-            const { data: imageData, error: imageError } = await supabase
-                .storage
-                .from("comment-images")
-                .createSignedUrl(comment.image_path, 3600);
-
-            if (!imageError && imageData?.signedUrl) {
-                const image = document.createElement("img");
-                image.className = "comment-image";
-                image.src = imageData.signedUrl;
-                image.alt = "صورة مرفقة بالتعليق";
-                image.loading = "lazy";
-                item.appendChild(image);
-            }
+        if (imageResults[index]) {
+            const image = document.createElement("img");
+            image.className = "comment-image";
+            image.src = imageResults[index];
+            image.alt = "صورة مرفقة بالتعليق";
+            image.loading = "lazy";
+            item.appendChild(image);
         }
 
         commentsList.appendChild(item);
-    }
+    });
 }
 
-commentForm.addEventListener("submit", async (event) => {
+commentForm?.addEventListener("submit", async event => {
     event.preventDefault();
 
     if (!validatePage()) {
