@@ -474,80 +474,61 @@ function restoreRoute() {
 }
 
 async function loadComments(lessonId) {
-    const requestId = ++commentsRequestId;
+    if (!studentToken || !lessonId) return;
 
-    elements.commentsList.innerHTML = "<p>جاري تحميل التعليقات...</p>";
+    elements.commentsList.innerHTML = '<p>جاري تحميل التعليقات...</p>';
 
-    if (!lessonId) {
-        elements.commentsList.innerHTML = "<p>تعذّر تحديد الدرس.</p>";
+    const { data, error } = await supabase.rpc("get_student_comments", {
+        p_token: studentToken,
+        p_lesson_id: lessonId
+    });
+
+    if (error) {
+        console.error("Comments loading error:", error);
+        elements.commentsList.innerHTML = '<p>تعذّر تحميل التعليقات.</p>';
         return;
     }
 
-    try {
-        const { data, error } = await supabase
-            .from("comments")
-            .select("id, author_name, content, image_path, created_at")
-            .eq("lesson_id", lessonId)
-            .eq("is_approved", true)
-            .order("created_at", { ascending: true });
+    if (!data || data.length === 0) {
+        elements.commentsList.innerHTML = '<p>لا توجد تعليقات بعد.</p>';
+        return;
+    }
 
-        if (error) throw error;
+    elements.commentsList.innerHTML = "";
 
-        if (requestId !== commentsRequestId || selectedLesson?.id !== lessonId) {
-            return;
-        }
+    for (const comment of data) {
+        const card = document.createElement("div");
+        card.className = "comment-card";
 
-        if (!data?.length) {
-            elements.commentsList.innerHTML = "<p>لا توجد تعليقات على هذا الدرس حتى الآن.</p>";
-            return;
-        }
+        const author = document.createElement("strong");
+        author.textContent = comment.author_name || "طالب";
 
-        elements.commentsList.replaceChildren();
+        const content = document.createElement("p");
+        content.textContent = comment.content || "";
 
-        for (const comment of data) {
-            const card = document.createElement("article");
-            card.className = "comment-card";
+        const date = document.createElement("small");
+        date.textContent = new Date(comment.created_at).toLocaleString("ar-EG");
 
-            const author = document.createElement("h3");
-            author.textContent = comment.author_name || "طالب";
+        card.append(author, content, date);
 
-            const content = document.createElement("p");
-            content.textContent = comment.content || "";
+        if (comment.image_path) {
+            const { data: imageData, error: imageError } = await supabase
+                .storage
+                .from("comment-images")
+                .createSignedUrl(comment.image_path, 3600);
 
-            const date = document.createElement("time");
-            date.textContent = comment.created_at
-                ? new Date(comment.created_at).toLocaleString("ar-EG")
-                : "";
-
-            card.append(author, content, date);
-
-            if (comment.image_path) {
-                const { data: imageData, error: imageError } = await supabase.storage
-                    .from("comment-images")
-                    .createSignedUrl(comment.image_path, 3600);
-
-                if (!imageError && imageData?.signedUrl) {
-                    const image = document.createElement("img");
-                    image.src = imageData.signedUrl;
-                    image.alt = "صورة مرفقة بالتعليق";
-                    image.loading = "lazy";
-                    image.className = "comment-image-preview";
-                    card.appendChild(image);
-                }
+            if (!imageError && imageData?.signedUrl) {
+                const image = document.createElement("img");
+                image.src = imageData.signedUrl;
+                image.alt = "صورة التعليق";
+                image.className = "comment-image";
+                card.appendChild(image);
+            } else {
+                console.error("Comment image loading error:", imageError);
             }
-
-            if (requestId !== commentsRequestId || selectedLesson?.id !== lessonId) {
-                return;
-            }
-
-            elements.commentsList.appendChild(card);
         }
-    } catch (error) {
-        console.error(error);
 
-        if (requestId === commentsRequestId) {
-            elements.commentsList.innerHTML = "<p>تعذّر تحميل التعليقات. حاول تحديث الصفحة.</p>";
-        }
+        elements.commentsList.appendChild(card);
     }
 }
 
