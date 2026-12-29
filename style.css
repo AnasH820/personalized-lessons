@@ -908,6 +908,21 @@ button:focus-visible, a:focus-visible {
     text-shadow: 0 5px 24px rgba(218, 177, 91, .2);
 }
 
+.subtitle-style {
+   position: relative;
+    z-index: 1;
+    margin: 8px auto 30px;
+    padding: 8px 12px 18px;
+    color: #f3d995;
+    font-family: "Katibeh", "Cairo", serif;
+    font-size: clamp(38px, 6.2vw, 76px);
+    font-weight: 400;
+    line-height: 1.35;
+    text-align: center;
+    text-shadow: 0 5px 24px rgba(218, 177, 91, .2);
+   
+}
+
 .header-content {
     margin-top: 0;
 }
