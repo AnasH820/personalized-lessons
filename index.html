@@ -127,7 +127,40 @@
             <p>صُممت للتعلّم، وصُنعت بعناية.</p>
         </footer>
     </main>
-
+    
+    <section class="comments-section" id="comments-section">
+        <h2>التعليقات</h2>
+    
+        <div id="comments-list">
+            <p>جاري تحميل التعليقات...</p>
+        </div>
+    
+        <form id="comment-form">
+            <textarea
+                id="comment-content"
+                maxlength="2000"
+                placeholder="اكتب تعليقك..."
+            ></textarea>
+    
+            <label for="comment-image">
+                إرفاق صورة (اختياري)
+            </label>
+    
+            <input
+                type="file"
+                id="comment-image"
+                accept="image/jpeg,image/png,image/webp"
+            >
+    
+            <img id="comment-preview" hidden alt="معاينة الصورة">
+    
+            <button type="submit" id="submit-comment">
+                إرسال التعليق
+            </button>
+    
+            <p id="comment-status" aria-live="polite"></p>
+        </form>
+    </section>
     <script type="module" src="script.js"></script>
 </body>
 </html>
