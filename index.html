@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -18,7 +17,7 @@
 
     <main class="container">
         <h1 class="page-calligraphy-title">محاضرات دكتور حمادة اسماعيل</h1>
-        <h1 class="subtitle-style">مدرس أصول فقه بجامعة الأزهر</h1>
+        <h1 class="subtitle-style">مدرس أصول فقة بجامعة الأزهر</h1>
 
         <header class="header">
             <div class="header-content">
@@ -123,17 +122,27 @@
             </div>
 
             <section class="comments-section" id="comments-section">
-                <h2>التعليقات</h2>
+                <div class="comments-heading">
+                    <div>
+                        <span class="eyebrow">شارك أفكارك</span>
+                        <h2>تعليقات الدرس</h2>
+                    </div>
+                    <span class="comments-icon" aria-hidden="true">✎</span>
+                </div>
 
-                <div id="comments-list">
-                    <p>جاري تحميل التعليقات...</p>
+                <div id="comments-list" aria-live="polite">
+                    <p class="comments-placeholder">ستظهر التعليقات هنا.</p>
                 </div>
 
                 <form id="comment-form">
-                    <textarea id="comment-content" maxlength="2000" placeholder="اكتب تعليقك..."></textarea>
+                    <label for="comment-content">اكتب تعليقك</label>
+                    <textarea
+                        id="comment-content"
+                        maxlength="2000"
+                        placeholder="اكتب تعليقك أو سؤالك حول هذا الدرس..."
+                    ></textarea>
 
                     <label for="comment-image">إرفاق صورة (اختياري)</label>
-
                     <input
                         type="file"
                         id="comment-image"
