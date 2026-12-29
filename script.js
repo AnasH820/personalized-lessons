@@ -1,4 +1,3 @@
-
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = "https://nhrxgntomefpxtrlhsut.supabase.co";
@@ -30,7 +29,6 @@ const videoError = document.getElementById("videoError");
 const videoErrorOriginal = document.getElementById("videoErrorOriginal");
 const quizButton = document.getElementById("quizButton");
 
-const commentsSection = document.getElementById("comments-section");
 const commentsList = document.getElementById("comments-list");
 const commentForm = document.getElementById("comment-form");
 const commentContent = document.getElementById("comment-content");
@@ -51,8 +49,8 @@ let selectedLesson = null;
 let youtubePlayer = null;
 let youtubeApiPromise = null;
 let navigationVersion = 0;
+let commentsLoadVersion = 0;
 let previewUrl = null;
-let commentsRequestVersion = 0;
 
 function setVisible(element, visible) {
     if (element) {
@@ -73,7 +71,9 @@ function showError(message) {
 }
 
 function getSafeUrl(value) {
-    if (!value || typeof value !== "string") return null;
+    if (!value || typeof value !== "string") {
+        return null;
+    }
 
     try {
         const url = new URL(value.trim());
@@ -95,7 +95,9 @@ function getGoogleDriveId(url) {
 
     const match = url.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
 
-    if (match) return match[1];
+    if (match) {
+        return match[1];
+    }
 
     const id = url.searchParams.get("id");
 
@@ -140,14 +142,18 @@ function getTelegramInfo(url) {
 function getMediaInfo(value) {
     const url = getSafeUrl(value);
 
-    if (!url) return null;
+    if (!url) {
+        return null;
+    }
 
     const hostname = url.hostname.toLowerCase();
     const path = url.pathname.toLowerCase();
 
     const telegram = getTelegramInfo(url);
 
-    if (telegram) return telegram;
+    if (telegram) {
+        return telegram;
+    }
 
     if (hostname === "t.me" || hostname === "telegram.me") {
         return {
@@ -250,7 +256,9 @@ function loadYouTubeApi() {
         return Promise.resolve(window.YT);
     }
 
-    if (youtubeApiPromise) return youtubeApiPromise;
+    if (youtubeApiPromise) {
+        return youtubeApiPromise;
+    }
 
     youtubeApiPromise = new Promise((resolve, reject) => {
         const existingScript = document.querySelector(
@@ -403,7 +411,9 @@ function stopVideo() {
 }
 
 function showPlayerError(message, lesson) {
-    if (selectedLesson !== lesson) return;
+    if (selectedLesson !== lesson) {
+        return;
+    }
 
     destroyYouTubePlayer();
 
@@ -499,7 +509,9 @@ async function showYouTubePlayer(info, lesson, version) {
             }
         });
     } catch {
-        if (selectedLesson !== lesson || navigationVersion !== version) return;
+        if (selectedLesson !== lesson || navigationVersion !== version) {
+            return;
+        }
 
         const iframe = document.createElement("iframe");
         iframe.src = `${info.embedUrl}?playsinline=1&rel=0`;
@@ -589,6 +601,129 @@ function showEmbeddedVideo(lesson) {
     videoPlayerContainer.replaceChildren(createIframe(info, lesson));
 }
 
+function clearCommentPreview() {
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+    }
+
+    if (commentPreview) {
+        commentPreview.removeAttribute("src");
+        commentPreview.hidden = true;
+    }
+}
+
+function setCommentStatus(message, isError = false) {
+    if (!commentStatus) {
+        return;
+    }
+
+    commentStatus.textContent = message;
+    commentStatus.classList.toggle("error", isError);
+}
+
+async function loadComments(lessonId) {
+    const version = ++commentsLoadVersion;
+
+    if (!commentsList) {
+        return;
+    }
+
+    if (!lessonId) {
+        commentsList.textContent = "تعذر تحديد الدرس.";
+        return;
+    }
+
+    commentsList.textContent = "جارٍ تحميل التعليقات...";
+
+    const { data, error } = await supabase
+        .from("comments")
+        .select("id, author_name, content, image_path, created_at")
+        .eq("lesson_id", lessonId)
+        .eq("is_approved", true)
+        .order("created_at", { ascending: true });
+
+    if (version !== commentsLoadVersion) {
+        return;
+    }
+
+    if (error) {
+        console.error("Comments loading error:", error);
+        commentsList.textContent = "تعذر تحميل التعليقات.";
+        return;
+    }
+
+    commentsList.replaceChildren();
+
+    if (!data || data.length === 0) {
+        const placeholder = document.createElement("p");
+        placeholder.className = "comments-placeholder";
+        placeholder.textContent = "لا توجد تعليقات حتى الآن. كن أول من يشارك رأيه!";
+        commentsList.appendChild(placeholder);
+        return;
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    for (const comment of data) {
+        const item = document.createElement("article");
+        item.className = "comment-item";
+
+        const header = document.createElement("div");
+        header.className = "comment-header";
+
+        const author = document.createElement("strong");
+        author.className = "comment-author";
+        author.textContent = comment.author_name || "طالب";
+
+        const date = document.createElement("time");
+        date.className = "comment-date";
+
+        const createdAt = new Date(comment.created_at);
+
+        date.textContent = createdAt.toLocaleString("ar-EG", {
+            dateStyle: "medium",
+            timeStyle: "short"
+        });
+
+        header.append(author, date);
+        item.appendChild(header);
+
+        if (comment.content) {
+            const content = document.createElement("p");
+            content.className = "comment-content";
+            content.textContent = comment.content;
+            item.appendChild(content);
+        }
+
+        if (comment.image_path) {
+            const { data: imageData, error: imageError } = await supabase
+                .storage
+                .from("comment-images")
+                .createSignedUrl(comment.image_path, 3600);
+
+            if (version !== commentsLoadVersion) {
+                return;
+            }
+
+            if (!imageError && imageData?.signedUrl) {
+                const image = document.createElement("img");
+                image.className = "comment-image";
+                image.src = imageData.signedUrl;
+                image.alt = "صورة مرفقة بالتعليق";
+                image.loading = "lazy";
+                item.appendChild(image);
+            }
+        }
+
+        fragment.appendChild(item);
+    }
+
+    if (version === commentsLoadVersion) {
+        commentsList.replaceChildren(fragment);
+    }
+}
+
 function openLesson(lesson, index) {
     selectedLesson = lesson;
 
@@ -604,7 +739,9 @@ function openLesson(lesson, index) {
 }
 
 function renderVideoPage() {
-    if (!selectedLesson) return;
+    if (!selectedLesson) {
+        return;
+    }
 
     stopVideo();
 
@@ -655,7 +792,9 @@ function renderVideoPage() {
     loadComments(selectedLesson.id);
 
     requestAnimationFrame(() => {
-        if (!selectedLesson) return;
+        if (!selectedLesson) {
+            return;
+        }
 
         if (info?.embeddable) {
             showEmbeddedVideo(selectedLesson);
@@ -673,20 +812,12 @@ function renderVideoPage() {
 function returnToLessons(updateHistory = true) {
     stopVideo();
     selectedLesson = null;
-    commentsRequestVersion++;
+    commentsLoadVersion++;
 
     setVisible(videoPage, false);
     setVisible(lessonsPage, true);
     setVisible(videoPlayerContainer, true);
     setVisible(quizButton, false);
-
-    if (commentsList) {
-        commentsList.replaceChildren();
-    }
-
-    if (commentStatus) {
-        commentStatus.textContent = "";
-    }
 
     if (updateHistory) {
         history.pushState(
@@ -709,7 +840,14 @@ function restoreRoute() {
         return;
     }
 
-    const lessonId = decodeURIComponent(match[1]);
+    let lessonId;
+
+    try {
+        lessonId = decodeURIComponent(match[1]);
+    } catch {
+        returnToLessons(false);
+        return;
+    }
 
     let index = loadedLessons.findIndex(
         lesson => String(lesson.id) === lessonId
@@ -719,7 +857,11 @@ function restoreRoute() {
         index = Number(lessonId.substring(6));
     }
 
-    if (index >= 0 && index < loadedLessons.length) {
+    if (
+        Number.isInteger(index) &&
+        index >= 0 &&
+        index < loadedLessons.length
+    ) {
         selectedLesson = loadedLessons[index];
         renderVideoPage();
     } else {
@@ -735,6 +877,7 @@ async function loadLessons() {
     }
 
     stopVideo();
+    commentsLoadVersion++;
 
     setVisible(loading, true);
     setVisible(errorElement, false);
@@ -757,15 +900,22 @@ async function loadLessons() {
             p_token: studentToken
         });
 
-        if (error) throw error;
+        if (error) {
+            throw error;
+        }
 
         console.log("Lessons received from Supabase:", data);
 
         setVisible(loading, false);
 
         if (!Array.isArray(data) || data.length === 0) {
-            if (studentName) studentName.textContent = "دروسي";
-            if (welcome) welcome.textContent = "لا توجد دروس مخصصة لك حاليًا.";
+            if (studentName) {
+                studentName.textContent = "دروسي";
+            }
+
+            if (welcome) {
+                welcome.textContent = "لا توجد دروس مخصصة لك حاليًا.";
+            }
 
             updateLessonCount(0);
             setVisible(empty, true);
@@ -787,6 +937,7 @@ async function loadLessons() {
         const fragment = document.createDocumentFragment();
 
         data.forEach((lesson, index) => {
+            console.log("Creating lesson:", lesson.title, "Quiz URL:", lesson.quiz_url);
             fragment.appendChild(createLessonItem(lesson, index));
         });
 
@@ -802,31 +953,15 @@ async function loadLessons() {
     }
 }
 
-function setCommentStatus(message, isError = false) {
-    if (!commentStatus) return;
-
-    commentStatus.textContent = message;
-    commentStatus.style.color = isError ? "#ff858f" : "#55dfbd";
-}
-
-function clearCommentPreview() {
-    if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-        previewUrl = null;
-    }
-
-    if (commentPreview) {
-        commentPreview.removeAttribute("src");
-        commentPreview.hidden = true;
-    }
-}
-
 commentImage?.addEventListener("change", () => {
     clearCommentPreview();
+    setCommentStatus("");
 
     const file = commentImage.files?.[0];
 
-    if (!file) return;
+    if (!file) {
+        return;
+    }
 
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
@@ -845,115 +980,18 @@ commentImage?.addEventListener("change", () => {
     previewUrl = URL.createObjectURL(file);
     commentPreview.src = previewUrl;
     commentPreview.hidden = false;
-    setCommentStatus("");
 });
-
-async function loadComments(lessonId) {
-    const requestVersion = ++commentsRequestVersion;
-
-    if (!commentsList) return;
-
-    commentsList.textContent = "جاري تحميل التعليقات...";
-
-    if (!lessonId) {
-        commentsList.textContent = "تعذر تحديد معرّف هذا الدرس.";
-        return;
-    }
-
-    const { data, error } = await supabase
-        .from("comments")
-        .select("id, author_name, content, image_path, created_at")
-        .eq("lesson_id", lessonId)
-        .eq("is_approved", true)
-        .order("created_at", { ascending: true });
-
-    if (requestVersion !== commentsRequestVersion || !selectedLesson || String(selectedLesson.id) !== String(lessonId)) {
-        return;
-    }
-
-    if (error) {
-        console.error("Comments loading error:", error);
-        commentsList.textContent = "تعذر تحميل التعليقات.";
-        return;
-    }
-
-    commentsList.replaceChildren();
-
-    if (!data || data.length === 0) {
-        commentsList.textContent = "لا توجد تعليقات حتى الآن.";
-        return;
-    }
-
-    const imageResults = await Promise.all(
-        data.map(async comment => {
-            if (!comment.image_path) return null;
-
-            const { data: imageData, error: imageError } = await supabase
-                .storage
-                .from("comment-images")
-                .createSignedUrl(comment.image_path, 3600);
-
-            if (imageError) return null;
-
-            return imageData?.signedUrl || null;
-        })
-    );
-
-    if (requestVersion !== commentsRequestVersion || !selectedLesson || String(selectedLesson.id) !== String(lessonId)) {
-        return;
-    }
-
-    data.forEach((comment, index) => {
-        const item = document.createElement("article");
-        item.className = "comment-item";
-
-        const header = document.createElement("div");
-        header.className = "comment-header";
-
-        const author = document.createElement("strong");
-        author.className = "comment-author";
-        author.textContent = comment.author_name || "طالب";
-
-        const date = document.createElement("time");
-        date.className = "comment-date";
-        date.textContent = new Date(comment.created_at).toLocaleString("ar-EG", {
-            dateStyle: "medium",
-            timeStyle: "short"
-        });
-
-        header.append(author, date);
-        item.appendChild(header);
-
-        if (comment.content) {
-            const content = document.createElement("p");
-            content.className = "comment-content";
-            content.textContent = comment.content;
-            item.appendChild(content);
-        }
-
-        if (imageResults[index]) {
-            const image = document.createElement("img");
-            image.className = "comment-image";
-            image.src = imageResults[index];
-            image.alt = "صورة مرفقة بالتعليق";
-            image.loading = "lazy";
-            item.appendChild(image);
-        }
-
-        commentsList.appendChild(item);
-    });
-}
 
 commentForm?.addEventListener("submit", async event => {
     event.preventDefault();
 
-    if (!studentToken || !selectedLesson || !selectedLesson.id) {
-        setCommentStatus("تعذر تحديد الطالب أو معرّف الدرس.", true);
+    if (!studentToken || !selectedLesson?.id) {
+        setCommentStatus("تعذر تحديد الطالب أو الدرس.", true);
         return;
     }
 
     const content = commentContent.value.trim();
-    const image = commentImage.files?.[0] || null;
+    const image = commentImage.files?.[0];
 
     if (!content && !image) {
         setCommentStatus("اكتب تعليقًا أو أرفق صورة أولًا.", true);
@@ -981,19 +1019,21 @@ commentForm?.addEventListener("submit", async event => {
 
     const lessonId = String(selectedLesson.id);
 
-    const formData = new FormData();
-    formData.append("student_token", studentToken);
-    formData.append("lesson_id", lessonId);
-    formData.append("content", content);
-
-    if (image) {
-        formData.append("image", image);
-    }
-
     submitComment.disabled = true;
-    setCommentStatus("جاري إرسال التعليق...");
+    submitComment.textContent = "جاري الإرسال...";
+    setCommentStatus("");
 
     try {
+        const formData = new FormData();
+
+        formData.append("student_token", studentToken);
+        formData.append("lesson_id", lessonId);
+        formData.append("content", content);
+
+        if (image) {
+            formData.append("image", image);
+        }
+
         const response = await fetch(
             `${SUPABASE_URL}/functions/v1/submit-comment`,
             {
@@ -1005,10 +1045,22 @@ commentForm?.addEventListener("submit", async event => {
             }
         );
 
-        const result = await response.json();
+        const responseText = await response.text();
+
+        let result = {};
+
+        try {
+            result = responseText ? JSON.parse(responseText) : {};
+        } catch {
+            result = {};
+        }
 
         if (!response.ok) {
-            throw new Error(result.error || result.message || "تعذر إرسال التعليق.");
+            throw new Error(
+                result.error ||
+                result.message ||
+                `تعذر إرسال التعليق. رمز الخطأ: ${response.status}`
+            );
         }
 
         commentForm.reset();
@@ -1016,13 +1068,19 @@ commentForm?.addEventListener("submit", async event => {
 
         setCommentStatus("تم إرسال تعليقك بنجاح.");
 
-        await loadComments(lessonId);
+        if (
+            selectedLesson &&
+            String(selectedLesson.id) === lessonId
+        ) {
+            await loadComments(lessonId);
+        }
 
     } catch (error) {
         console.error("Comment submission error:", error);
         setCommentStatus(error.message || "حدث خطأ أثناء إرسال التعليق.", true);
     } finally {
         submitComment.disabled = false;
+        submitComment.textContent = "إرسال التعليق";
     }
 });
 
