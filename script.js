@@ -5,7 +5,6 @@ const SUPABASE_URL = "https://nhrxgntomefpxtrlhsut.supabase.co";
 const SUPABASE_KEY = "sb_publishable_fs52jziHLVGNuYw3twJz0w_IT3-kNVM";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
 const studentToken = new URLSearchParams(window.location.search).get("student");
 
 const elements = {
@@ -44,6 +43,7 @@ let selectedLesson = null;
 let currentVideoUrl = "";
 let currentEmbedUrl = "";
 let commentsRequestId = 0;
+let previewObjectUrl = null;
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -80,9 +80,7 @@ function setStatus(status) {
 function getMediaInfo(value) {
     const url = getSafeUrl(value);
 
-    if (!url) {
-        return null;
-    }
+    if (!url) return null;
 
     const parsed = new URL(url);
     const hostname = parsed.hostname.replace(/^www\./, "");
@@ -93,7 +91,7 @@ function getMediaInfo(value) {
 
         if (hostname === "youtu.be") {
             videoId = path.split("/").filter(Boolean)[0] || "";
-        } else if (parsed.pathname === "/watch") {
+        } else if (path === "/watch") {
             videoId = parsed.searchParams.get("v") || "";
         } else {
             const parts = path.split("/").filter(Boolean);
@@ -214,6 +212,7 @@ function createLessonItem(lesson, index) {
     item.type = "button";
     item.className = "lesson-card";
     item.dataset.lessonId = String(lesson.id || "");
+
     item.innerHTML = `
         ${createThumbnail(lesson)}
         <div class="lesson-card-content">
@@ -233,7 +232,6 @@ function createLessonItem(lesson, index) {
 
 function renderLessons() {
     elements.lessons.replaceChildren();
-
     elements.lessonCount.textContent = `${lessons.length} درس`;
 
     lessons.forEach((lesson, index) => {
@@ -259,9 +257,7 @@ async function loadLessons() {
             p_token: studentToken
         });
 
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
 
         if (!Array.isArray(data)) {
             throw new Error("لم يتم استلام بيانات الدروس بالشكل الصحيح.");
@@ -269,9 +265,7 @@ async function loadLessons() {
 
         lessons = data.map(normalizeLesson);
 
-        const studentName = data[0]?.student_name || "دروسي";
-
-        elements.studentName.textContent = studentName;
+        elements.studentName.textContent = data[0]?.student_name || "دروسي";
         elements.welcome.textContent = "أهلاً بك في مساحتك التعليمية، نتمنى لك رحلة تعلم ممتعة.";
 
         renderLessons();
@@ -302,9 +296,7 @@ function openLesson(lesson, index, updateHistory = true) {
 }
 
 function renderVideoPage() {
-    if (!selectedLesson) {
-        return;
-    }
+    if (!selectedLesson) return;
 
     elements.lessonsPage.classList.add("hidden");
     elements.videoPage.classList.remove("hidden");
@@ -313,8 +305,8 @@ function renderVideoPage() {
     elements.videoDescription.textContent = selectedLesson.description || "";
 
     currentVideoUrl = getSafeUrl(selectedLesson.video_url);
-    const media = getMediaInfo(currentVideoUrl);
 
+    const media = getMediaInfo(currentVideoUrl);
     currentEmbedUrl = media?.embed || "";
 
     elements.originalButton.href = currentVideoUrl || "#";
@@ -342,6 +334,26 @@ function renderVideoPage() {
     loadComments(selectedLesson.id);
 }
 
+function ensureIframePlayer() {
+    if (elements.videoPlayer.tagName.toLowerCase() !== "iframe") {
+        elements.videoPlayer.remove();
+
+        const iframe = document.createElement("iframe");
+        iframe.id = "videoPlayer";
+        iframe.title = "مشغل الفيديو";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+
+        elements.videoPlayerContainer.appendChild(iframe);
+        elements.videoPlayer = iframe;
+    } else if (!elements.videoPlayer.isConnected) {
+        elements.videoPlayerContainer.appendChild(elements.videoPlayer);
+    }
+
+    return elements.videoPlayer;
+}
+
 function showEmbeddedVideo() {
     if (!currentEmbedUrl) {
         elements.videoPlayerContainer.classList.add("hidden");
@@ -351,9 +363,7 @@ function showEmbeddedVideo() {
 
     const media = getMediaInfo(currentVideoUrl);
 
-    if (!media) {
-        return;
-    }
+    if (!media) return;
 
     elements.videoPlayerContainer.classList.remove("hidden");
     elements.videoError.classList.add("hidden");
@@ -361,51 +371,65 @@ function showEmbeddedVideo() {
     if (media.type === "video" || media.type === "audio") {
         const tag = media.type === "video" ? "video" : "audio";
 
-        elements.videoPlayer.remove();
+        if (elements.videoPlayer.tagName.toLowerCase() !== tag) {
+            elements.videoPlayer.remove();
 
-        const player = document.createElement(tag);
-        player.id = "videoPlayer";
-        player.src = media.embed;
-        player.controls = true;
-        player.preload = "metadata";
+            const player = document.createElement(tag);
+            player.id = "videoPlayer";
+            player.controls = true;
+            player.preload = "metadata";
 
-        if (media.type === "video") {
-            player.playsInline = true;
+            if (media.type === "video") {
+                player.playsInline = true;
+            }
+
+            elements.videoPlayerContainer.appendChild(player);
+            elements.videoPlayer = player;
         }
 
-        elements.videoPlayerContainer.appendChild(player);
-        elements.videoPlayer = player;
+        elements.videoPlayer.src = media.embed;
         return;
     }
 
-    if (!elements.videoPlayer.isConnected) {
-        elements.videoPlayerContainer.appendChild(elements.videoPlayer);
-    }
+    const iframe = ensureIframePlayer();
+    iframe.src = media.embed;
+    iframe.style.display = "block";
+}
 
-    elements.videoPlayer.src = media.embed;
-    elements.videoPlayer.style.display = "block";
+function stopCurrentPlayer() {
+    const player = elements.videoPlayer;
+
+    if (!player) return;
+
+    if (player.tagName.toLowerCase() === "video" || player.tagName.toLowerCase() === "audio") {
+        player.pause();
+        player.removeAttribute("src");
+        player.load();
+    } else {
+        player.src = "";
+    }
 }
 
 function returnToLessons(updateHistory = true) {
     selectedLesson = null;
     commentsRequestId++;
 
-    elements.videoPlayer.src = "";
+    stopCurrentPlayer();
 
-    const mediaElement = elements.videoPlayerContainer.querySelector("video, audio");
+    if (elements.videoPlayer.tagName.toLowerCase() !== "iframe") {
+        elements.videoPlayer.remove();
 
-    if (mediaElement) {
-        mediaElement.pause();
-        mediaElement.removeAttribute("src");
-        mediaElement.load();
-        mediaElement.remove();
+        const iframe = document.createElement("iframe");
+        iframe.id = "videoPlayer";
+        iframe.title = "مشغل الفيديو";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+
+        elements.videoPlayerContainer.appendChild(iframe);
+        elements.videoPlayer = iframe;
     }
 
-    if (!elements.videoPlayer.isConnected) {
-        elements.videoPlayerContainer.appendChild(elements.videoPlayer);
-    }
-
-    elements.videoPlayer.src = "";
     elements.lessonsPage.classList.remove("hidden");
     elements.videoPage.classList.add("hidden");
 
@@ -417,11 +441,15 @@ function returnToLessons(updateHistory = true) {
 function restoreRoute() {
     const match = window.location.hash.match(/^#lesson=(.+)$/);
 
-    if (!match || !lessons.length) {
+    if (!match || !lessons.length) return;
+
+    let routeValue;
+
+    try {
+        routeValue = decodeURIComponent(match[1]);
+    } catch {
         return;
     }
-
-    const routeValue = decodeURIComponent(match[1]);
 
     let index = -1;
 
@@ -462,9 +490,7 @@ async function loadComments(lessonId) {
             .eq("is_approved", true)
             .order("created_at", { ascending: true });
 
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
 
         if (requestId !== commentsRequestId || selectedLesson?.id !== lessonId) {
             return;
@@ -532,19 +558,28 @@ function setCommentStatus(message, isError = false) {
 function resetCommentForm() {
     elements.commentContent.value = "";
     elements.commentImage.value = "";
-    elements.commentPreview.src = "";
+
+    if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+    }
+
+    elements.commentPreview.removeAttribute("src");
     elements.commentPreview.hidden = true;
 }
 
 elements.commentImage.addEventListener("change", () => {
     const file = elements.commentImage.files?.[0];
 
-    elements.commentPreview.hidden = true;
-    elements.commentPreview.src = "";
-
-    if (!file) {
-        return;
+    if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
     }
+
+    elements.commentPreview.removeAttribute("src");
+    elements.commentPreview.hidden = true;
+
+    if (!file) return;
 
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
@@ -560,7 +595,8 @@ elements.commentImage.addEventListener("change", () => {
         return;
     }
 
-    elements.commentPreview.src = URL.createObjectURL(file);
+    previewObjectUrl = URL.createObjectURL(file);
+    elements.commentPreview.src = previewObjectUrl;
     elements.commentPreview.hidden = false;
     setCommentStatus("");
 });
@@ -630,9 +666,7 @@ elements.commentForm.addEventListener("submit", async event => {
             throw new Error(result.message || "تعذّر إرسال التعليق.");
         }
 
-        if (selectedLesson?.id !== lessonId) {
-            return;
-        }
+        if (selectedLesson?.id !== lessonId) return;
 
         resetCommentForm();
         setCommentStatus("تم إرسال تعليقك بنجاح.");
@@ -650,9 +684,7 @@ elements.backToLessons.addEventListener("click", () => {
 });
 
 elements.embedButton.addEventListener("click", () => {
-    if (!selectedLesson) {
-        return;
-    }
+    if (!selectedLesson) return;
 
     showEmbeddedVideo();
 
