@@ -264,7 +264,9 @@ async function loadLessons() {
             throw new Error("لم يتم استلام بيانات الدروس بالشكل الصحيح.");
         }
 
-        lessons = data.map(normalizeLesson);
+        lessons = data
+            .map(normalizeLesson)
+            .sort((a, b) => Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0));
 
         elements.studentName.textContent = data[0]?.student_name || "دروسي";
         elements.welcome.textContent = "أهلاً بك في مساحتك التعليمية، نتمنى لك رحلة تعلم ممتعة.";
