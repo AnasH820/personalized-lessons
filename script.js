@@ -202,10 +202,21 @@ function normalizeLesson(lesson) {
         description: lesson.description || "",
         video_url: lesson.video_url || "",
         thumbnail_url: lesson.thumbnail_url || "",
-        quiz_url: lesson.quiz_url || ""
+        quiz_url: lesson.quiz_url || "",
+        sort_order: Number(lesson.sort_order ?? 0)
     };
 }
 
+function compareLessonOrder(a, b) {
+    const orderA = Number(a.sort_order);
+    const orderB = Number(b.sort_order);
+
+    if (orderA !== orderB) {
+        return orderA - orderB;
+    }
+
+    return String(a.id || "").localeCompare(String(b.id || ""));
+}
 
 function createLessonItem(lesson, index) {
     const item = document.createElement("button");
@@ -229,7 +240,6 @@ function createLessonItem(lesson, index) {
 
     return item;
 }
-
 
 function renderLessons() {
     elements.lessons.replaceChildren();
@@ -264,9 +274,15 @@ async function loadLessons() {
             throw new Error("لم يتم استلام بيانات الدروس بالشكل الصحيح.");
         }
 
+        console.table(data.map(lesson => ({
+            title: lesson.title,
+            sort_order: lesson.sort_order,
+            lesson_id: lesson.lesson_id
+        })));
+
         lessons = data
             .map(normalizeLesson)
-            .sort((a, b) => Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0));
+            .sort(compareLessonOrder);
 
         elements.studentName.textContent = data[0]?.student_name || "دروسي";
         elements.welcome.textContent = "أهلاً بك في مساحتك التعليمية، نتمنى لك رحلة تعلم ممتعة.";
@@ -475,16 +491,18 @@ function restoreRoute() {
     }
 }
 
-
 async function loadComments(lessonId) {
     if (!studentToken || !lessonId) return;
 
+    const requestId = ++commentsRequestId;
     elements.commentsList.innerHTML = '<p>جاري تحميل التعليقات...</p>';
 
     const { data, error } = await supabase.rpc("get_student_comments", {
         p_token: studentToken,
         p_lesson_id: lessonId
     });
+
+    if (requestId !== commentsRequestId) return;
 
     if (error) {
         console.error("Comments loading error:", error);
@@ -500,6 +518,8 @@ async function loadComments(lessonId) {
     elements.commentsList.innerHTML = "";
 
     for (const comment of data) {
+        if (requestId !== commentsRequestId) return;
+
         const card = document.createElement("div");
         card.className = "comment-card";
 
@@ -537,22 +557,24 @@ async function loadComments(lessonId) {
                     throw new Error(imageResult.error || "Image loading failed.");
                 }
 
+                if (requestId !== commentsRequestId) return;
+
                 const image = document.createElement("img");
                 image.src = imageResult.signedUrl;
                 image.alt = "صورة التعليق";
                 image.className = "comment-image";
 
                 card.appendChild(image);
-
             } catch (imageError) {
                 console.error("Comment image loading error:", imageError);
             }
         }
 
+        if (requestId !== commentsRequestId) return;
+
         elements.commentsList.appendChild(card);
     }
 }
-
 
 function setCommentStatus(message, isError = false) {
     elements.commentStatus.textContent = message;
