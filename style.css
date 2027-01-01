@@ -1,16 +1,16 @@
 :root {
     color-scheme: dark;
-    --bg: #101820;
-    --surface: #17232b;
-    --surface-light: #1d3038;
-    --surface-hover: #29404a;
-    --text: #f5f3ec;
-    --muted: #b7c0bf;
-    --accent: #d8b779;
-    --accent-light: #f2dfb7;
-    --border: rgba(220, 190, 135, 0.2);
-    --danger: #ff8585;
-    --success: #80d6b0;
+    --bg: #101b1b;
+    --surface: #182827;
+    --surface-light: #223936;
+    --surface-hover: #304b43;
+    --text: #f6f1e5;
+    --muted: #c0c5b9;
+    --accent: #c9a96e;
+    --accent-light: #ead8ad;
+    --border: rgba(201, 169, 110, 0.24);
+    --danger: #ef9990;
+    --success: #9bc9a9;
     --radius: 22px;
     font-family: "Cairo", sans-serif;
 }
@@ -30,7 +30,7 @@ body {
     margin: 0;
     overflow-x: hidden;
     background:
-        linear-gradient(rgba(12, 19, 24, 0.38), rgba(12, 19, 24, 0.58)),
+        linear-gradient(rgba(12, 22, 22, 0.48), rgba(12, 22, 22, 0.66)),
         url("./assets/mosque-background.jpg") center center / cover fixed,
         var(--bg);
     color: var(--text);
@@ -97,7 +97,7 @@ a {
     width: min(100%, 1100px);
     margin: 0 auto;
     overflow: hidden;
-    border: 1px solid rgba(216, 183, 121, 0.22);
+    border: 1px solid rgba(201, 169, 110, 0.22);
     border-radius: 17px;
     background: #f5f4ed;
     box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
@@ -129,14 +129,14 @@ a {
     border: 1px solid var(--border);
     border-radius: 30px;
     background:
-        linear-gradient(90deg, rgba(12, 20, 24, 0.62), rgba(12, 20, 24, 0.32));
+        linear-gradient(110deg, rgba(15, 29, 28, 0.88), rgba(22, 39, 35, 0.76));
     box-shadow: 0 25px 65px rgba(0, 0, 0, 0.28);
 }
 
 .header-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, rgba(216, 183, 121, 0.08), transparent 55%);
+    background: linear-gradient(135deg, rgba(201, 169, 110, 0.08), transparent 55%);
     pointer-events: none;
 }
 
@@ -215,7 +215,7 @@ a {
 
 .art-orbit {
     position: absolute;
-    border: 1px solid rgba(242, 223, 183, 0.5);
+    border: 1px solid rgba(234, 216, 173, 0.5);
     border-radius: 50%;
 }
 
@@ -235,12 +235,12 @@ a {
     width: 75px;
     height: 75px;
     place-items: center;
-    border: 1px solid rgba(242, 223, 183, 0.65);
+    border: 1px solid rgba(234, 216, 173, 0.65);
     border-radius: 24px;
     background: rgba(16, 24, 32, 0.55);
     color: var(--accent-light);
     font-size: 2.5rem;
-    box-shadow: 0 0 45px rgba(216, 183, 121, 0.2);
+    box-shadow: 0 0 45px rgba(201, 169, 110, 0.2);
 }
 
 .art-star {
@@ -266,7 +266,7 @@ a {
     border: 1px solid var(--border);
     border-radius: 24px;
     background:
-        radial-gradient(ellipse at top right, rgba(216, 183, 121, 0.09), transparent 55%),
+        radial-gradient(ellipse at top right, rgba(201, 169, 110, 0.09), transparent 55%),
         linear-gradient(145deg, rgba(29, 48, 56, 0.96), rgba(23, 35, 43, 0.96));
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
 }
@@ -301,7 +301,7 @@ a {
     padding: 8px 15px;
     border: 1px solid var(--border);
     border-radius: 14px;
-    background: rgba(216, 183, 121, 0.09);
+    background: rgba(201, 169, 110, 0.09);
     color: var(--accent-light);
     white-space: nowrap;
 }
@@ -330,7 +330,7 @@ a {
     padding: 15px;
     border: 1px solid var(--border);
     border-radius: 17px;
-    background: linear-gradient(110deg, rgba(29, 48, 56, 0.97), rgba(23, 35, 43, 0.97));
+    background: linear-gradient(110deg, rgba(39, 59, 52, 0.98), rgba(25, 42, 39, 0.98));
     text-align: right;
     cursor: pointer;
     transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
@@ -339,7 +339,7 @@ a {
 .lesson-list-item:hover,
 .lesson-list-item:focus-visible {
     transform: translateX(-4px);
-    border-color: rgba(216, 183, 121, 0.58);
+    border-color: rgba(201, 169, 110, 0.58);
     background: var(--surface-hover);
     outline: none;
 }
@@ -350,7 +350,7 @@ a {
     flex: 0 0 155px;
     border-radius: 12px;
     object-fit: cover;
-    background: #0d151a;
+    background: #101b1b;
 }
 
 .lesson-thumbnail-placeholder {
@@ -361,7 +361,7 @@ a {
     place-items: center;
     border: 1px solid var(--border);
     border-radius: 12px;
-    background: rgba(216, 183, 121, 0.08);
+    background: rgba(201, 169, 110, 0.08);
     font-size: 2rem;
 }
 
@@ -409,7 +409,7 @@ a {
     padding: 30px 20px;
     border: 1px dashed var(--border);
     border-radius: var(--radius);
-    background: rgba(18, 26, 46, 0.78);
+    background: linear-gradient(145deg, rgba(28, 45, 41, 0.96), rgba(20, 33, 32, 0.96));
     text-align: center;
 }
 
@@ -428,7 +428,7 @@ a {
 .spinner {
     width: 38px;
     height: 38px;
-    border: 3px solid rgba(216, 183, 121, 0.18);
+    border: 3px solid rgba(201, 169, 110, 0.18);
     border-top-color: var(--accent);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
@@ -474,7 +474,7 @@ a {
     border: 0;
     border-radius: 12px;
     background: linear-gradient(135deg, var(--accent-light), var(--accent));
-    color: #17130c;
+    color: #211b10;
     font-weight: 800;
     cursor: pointer;
     transition: transform 0.2s ease, opacity 0.2s ease;
@@ -520,7 +520,7 @@ a {
     padding: 17px;
     border: 1px solid var(--border);
     border-radius: 24px;
-    background: rgba(23, 35, 43, 0.97);
+    background: linear-gradient(145deg, rgba(28, 45, 41, 0.98), rgba(20, 33, 32, 0.98));
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
 }
 
@@ -553,8 +553,8 @@ a {
 }
 
 .video-option.active {
-    border-color: rgba(216, 183, 121, 0.5);
-    background: rgba(216, 183, 121, 0.12);
+    border-color: rgba(201, 169, 110, 0.5);
+    background: rgba(201, 169, 110, 0.12);
     color: var(--accent-light);
 }
 
@@ -600,9 +600,9 @@ a {
     gap: 12px;
     margin-top: 17px;
     padding: 12px 20px;
-    border: 1px solid rgba(128, 214, 176, 0.35);
+    border: 1px solid rgba(155, 201, 169, 0.35);
     border-radius: 14px;
-    background: rgba(128, 214, 176, 0.1);
+    background: rgba(155, 201, 169, 0.1);
     color: var(--success);
     font-weight: 800;
     transition: background 0.2s ease, transform 0.2s ease;
@@ -610,7 +610,7 @@ a {
 
 .quiz-button:hover {
     transform: translateY(-2px);
-    background: rgba(128, 214, 176, 0.16);
+    background: rgba(155, 201, 169, 0.16);
 }
 
 .quiz-icon {
@@ -619,7 +619,7 @@ a {
     height: 27px;
     place-items: center;
     border-radius: 50%;
-    background: rgba(128, 214, 176, 0.15);
+    background: rgba(155, 201, 169, 0.15);
 }
 
 #videoError {
@@ -780,7 +780,7 @@ a {
     padding: 24px;
     border: 1px solid var(--border);
     border-radius: 22px;
-    background: rgba(23, 35, 43, 0.96);
+    background: linear-gradient(145deg, rgba(28, 45, 41, 0.97), rgba(20, 33, 32, 0.97));
 }
 
 .comments-heading h2 {
@@ -884,7 +884,7 @@ a {
     border: 0;
     border-radius: 12px;
     background: linear-gradient(135deg, var(--accent-light), var(--accent));
-    color: #17130c;
+    color: #211b10;
     font-weight: 800;
     cursor: pointer;
 }
@@ -928,5 +928,128 @@ a {
 @media (max-width: 600px) {
     .comments-section {
         padding: 16px;
+    }
+}
+
+body {
+    background-color: var(--bg);
+    background-attachment: fixed;
+}
+
+.header,
+.lesson-section,
+.video-shell,
+.comments-section,
+.status {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.header {
+    border-color: rgba(234, 216, 173, 0.3);
+    box-shadow: 0 24px 65px rgba(4, 12, 10, 0.34);
+}
+
+.header-overlay {
+    background:
+        radial-gradient(circle at 18% 50%, rgba(201, 169, 110, 0.13), transparent 35%),
+        linear-gradient(135deg, rgba(234, 216, 173, 0.06), transparent 60%);
+}
+
+.lesson-section {
+    background:
+        radial-gradient(ellipse at top right, rgba(201, 169, 110, 0.12), transparent 48%),
+        linear-gradient(145deg, rgba(28, 45, 41, 0.97), rgba(20, 33, 32, 0.97));
+}
+
+.section-heading-copy h2,
+.video-heading h2,
+.comments-heading h2 {
+    color: var(--accent-light);
+}
+
+.lesson-count-wrap {
+    background: rgba(201, 169, 110, 0.12);
+}
+
+.lesson-list-item {
+    border-color: rgba(201, 169, 110, 0.18);
+}
+
+.lesson-list-item:hover,
+.lesson-list-item:focus-visible {
+    border-color: rgba(234, 216, 173, 0.58);
+    background: linear-gradient(110deg, #344f45, #263f39);
+}
+
+.lesson-thumbnail-placeholder {
+    background: linear-gradient(145deg, rgba(201, 169, 110, 0.16), rgba(201, 169, 110, 0.05));
+}
+
+.video-shell,
+.comments-section {
+    border-color: rgba(201, 169, 110, 0.22);
+}
+
+.video-option {
+    background: #243b36;
+}
+
+.video-option.active {
+    background: rgba(201, 169, 110, 0.16);
+    border-color: rgba(201, 169, 110, 0.55);
+}
+
+.comment-card {
+    border-color: rgba(201, 169, 110, 0.16);
+    background: rgba(246, 241, 229, 0.045);
+}
+
+#comment-content {
+    border-color: rgba(201, 169, 110, 0.24);
+    background: rgba(10, 20, 19, 0.72);
+}
+
+#comment-content:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.12);
+}
+
+.primary-button,
+#submit-comment {
+    background: linear-gradient(135deg, #ead8ad, #c9a96e);
+    box-shadow: 0 7px 20px rgba(201, 169, 110, 0.16);
+}
+
+.primary-button:hover,
+#submit-comment:hover:not(:disabled) {
+    filter: brightness(1.06);
+}
+
+.back-button {
+    background: rgba(24, 40, 39, 0.94);
+}
+
+.back-button:hover {
+    background: #304b43;
+}
+
+.footer {
+    color: rgba(234, 236, 222, 0.72);
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent-light);
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .header {
+        background: linear-gradient(145deg, rgba(15, 29, 28, 0.9), rgba(22, 39, 35, 0.84));
+    }
+
+    .lesson-section {
+        padding: 16px;
+        border-radius: 18px;
     }
 }
