@@ -1,26 +1,29 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1020">
-    <meta name="description" content="مساحتك التعليمية الشخصية">
-    <title>محاضرات دكتور حمادة اسماعيل</title>
+    <meta name="theme-color" content="#101820">
+    <meta name="description" content="المساحة التعليمية الشخصية لمحاضرات الدكتور حمادة إسماعيل">
+    <title>محاضرات دكتور حمادة إسماعيل</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Katibeh&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script type="module" src="script.js"></script>
 </head>
 <body>
     <div class="ambient ambient-one" aria-hidden="true"></div>
     <div class="ambient ambient-two" aria-hidden="true"></div>
 
     <main class="container">
-        <h1 class="page-calligraphy-title">محاضرات دكتور حمادة اسماعيل</h1>
-        <h1 class="subtitle-style">دكتور/أصول الفقه بجامعة الأزهر</h1>
+        <a class="brand-banner" href="./" aria-label="الصفحة الرئيسية">
+            <img src="assets/title-banner.webp" alt="محاضرات دكتور حمادة إسماعيل">
+        </a>
+        <p class="subtitle-style">دكتور أصول الفقه بجامعة الأزهر</p>
 
         <header class="header">
+            <div class="header-overlay"></div>
             <div class="header-content">
                 <div class="welcome-mark">
                     <span class="eyebrow">مرحباً بك في مساحتك التعليمية</span>
@@ -90,23 +93,12 @@
 
             <div class="video-shell">
                 <div class="video-options">
-                    <button id="embedButton" class="video-option active" type="button">
-                        مشاهدة داخل الموقع
-                    </button>
-                    <a id="originalButton" class="video-option" href="#" target="_blank" rel="noopener noreferrer">
-                        فتح المشغل الأصلي ↗
-                    </a>
+                    <button id="embedButton" class="video-option active" type="button">مشاهدة داخل الموقع</button>
+                    <a id="originalButton" class="video-option" href="#" target="_blank" rel="noopener noreferrer">فتح المشغل الأصلي ↗</a>
                 </div>
 
                 <div id="videoPlayerContainer" class="video-player-container">
-                    <iframe
-                        id="videoPlayer"
-                        src=""
-                        title="مشغل الفيديو"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowfullscreen
-                        referrerpolicy="strict-origin-when-cross-origin">
-                    </iframe>
+                    <div class="player-placeholder">اختر درساً لبدء المشاهدة</div>
                 </div>
 
                 <a id="quizButton" class="quiz-button hidden" href="#" target="_blank" rel="noopener noreferrer">
@@ -121,49 +113,11 @@
                     <a id="videoErrorOriginal" href="#" target="_blank" rel="noopener noreferrer">فتح الفيديو الأصلي</a>
                 </div>
             </div>
-
-            <section class="comments-section" id="comments-section">
-                <div class="comments-heading">
-                    <span class="eyebrow">شاركنا رأيك</span>
-                    <h2>التعليقات</h2>
-                    <p>اكتب تعليقك أو أرفق صورة متعلقة بهذا الدرس.</p>
-                </div>
-
-                <div id="comments-list" aria-live="polite">
-                    <p>جاري تحميل التعليقات...</p>
-                </div>
-
-                <form id="comment-form">
-                    <textarea
-                        id="comment-content"
-                        maxlength="2000"
-                        placeholder="اكتب تعليقك..."
-                    ></textarea>
-
-                    <label for="comment-image">إرفاق صورة (اختياري)</label>
-
-                    <input
-                        type="file"
-                        id="comment-image"
-                        accept="image/jpeg,image/png,image/webp"
-                    >
-
-                    <img id="comment-preview" hidden alt="معاينة الصورة">
-
-                    <button type="submit" id="submit-comment">
-                        إرسال التعليق
-                    </button>
-
-                    <p id="comment-status" aria-live="polite"></p>
-                </form>
-            </section>
         </section>
 
         <footer class="footer">
             <p>صُممت للتعلّم، وصُنعت بعناية.</p>
         </footer>
     </main>
-
-    <script type="module" src="script.js"></script>
 </body>
 </html>
