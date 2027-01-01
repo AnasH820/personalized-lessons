@@ -30,8 +30,8 @@ body {
     margin: 0;
     overflow-x: hidden;
     background:
-        linear-gradient(rgba(12, 19, 24, 0.91), rgba(12, 19, 24, 0.97)),
-        url("assets/mosque-background.jpg") center top / cover fixed,
+        linear-gradient(rgba(12, 19, 24, 0.35), rgba(12, 19, 24, 0.55)),
+        url("assets/mosque-background.jpg") center center / cover fixed,
         var(--bg);
     color: var(--text);
     font-family: "Cairo", sans-serif;
