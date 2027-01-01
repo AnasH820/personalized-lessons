@@ -31,7 +31,7 @@ body {
     overflow-x: hidden;
     background:
         linear-gradient(rgba(12, 19, 24, 0.38), rgba(12, 19, 24, 0.58)),
-        url("./assets/mosque-background.webp") center center / cover fixed,
+        url("./assets/mosque-background.jpg") center center / cover fixed,
         var(--bg);
     color: var(--text);
     font-family: "Cairo", sans-serif;
@@ -129,8 +129,7 @@ a {
     border: 1px solid var(--border);
     border-radius: 30px;
     background:
-        linear-gradient(90deg, rgba(12, 20, 24, 0.62), rgba(12, 20, 24, 0.32)),
-        url("./assets/mosque-background.webp") center 47% / cover;
+        linear-gradient(90deg, rgba(12, 20, 24, 0.62), rgba(12, 20, 24, 0.32))
     box-shadow: 0 25px 65px rgba(0, 0, 0, 0.28);
 }
 
